@@ -1,0 +1,2639 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kaits - Alunos Críticos Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --surface-color: rgba(17, 24, 39, 0.7);
+            --surface-border: rgba(255, 255, 255, 0.08);
+            --primary: #4f46e5;
+            --primary-light: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.15);
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.15);
+            --danger: #f43f5e;
+            --danger-glow: rgba(244, 63, 94, 0.15);
+            --warning: #f59e0b;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --card-radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 40px 20px;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(79, 70, 229, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.05) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header Section */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        /* Top Settings & Sync Panel */
+        .sync-panel {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--card-radius);
+            padding: 24px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            transition: var(--transition);
+        }
+
+        .sync-layout {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .sync-info {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .info-item span.label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-item span.value {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-badge {
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-badge.success {
+            background: var(--success-glow);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+        .status-badge.danger {
+            background: var(--danger-glow);
+            color: #fb7185;
+            border: 1px solid rgba(244, 63, 94, 0.2);
+        }
+
+        .sync-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--primary-light);
+            box-shadow: 0 0 12px var(--primary-light);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--surface-border);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Token & WA Config Area */
+        .token-config-box, .wa-config-box {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px dashed var(--surface-border);
+            display: none;
+        }
+
+        .token-config-box.active, .wa-config-box.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            max-width: 600px;
+        }
+
+        .form-control {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--surface-border);
+            border-radius: 8px;
+            padding: 10px 16px;
+            color: white;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 2px var(--primary-glow);
+        }
+
+        /* Sync Progress State */
+        .sync-progress-container {
+            margin-top: 20px;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            display: none;
+        }
+
+        .sync-progress-container.active {
+            display: block;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+
+        .progress-bar-bg {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary-light), var(--success));
+            border-radius: 10px;
+            transition: width 0.4s ease;
+        }
+
+        .current-task {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--card-radius);
+            padding: 24px;
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            transition: var(--transition);
+        }
+
+        .metric-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .metric-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+        }
+        .metric-icon.indigo { background: var(--primary-glow); color: #818cf8; }
+        .metric-icon.green { background: var(--success-glow); color: #34d399; }
+        .metric-icon.rose { background: var(--danger-glow); color: #fb7185; }
+
+        .metric-info h3 {
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .metric-info p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        /* Filter Panel */
+        .filter-panel {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--card-radius);
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 2;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .search-box .form-control {
+            padding-left: 40px;
+            width: 100%;
+        }
+
+        .filter-select {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .select-control {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--surface-border);
+            border-radius: 8px;
+            padding: 10px 16px;
+            color: white;
+            font-size: 0.9rem;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239ca3af'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            background-size: 16px;
+            transition: var(--transition);
+        }
+
+        .select-control:focus {
+            outline: none;
+            border-color: var(--primary-light);
+        }
+
+        /* Main Data Container */
+        .data-container {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--card-radius);
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            padding: 18px 24px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--surface-border);
+            background: rgba(255, 255, 255, 0.02);
+            font-weight: 600;
+        }
+
+        td {
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Student Card info */
+        .student-cell {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .student-avatar {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            color: white;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .student-name-container {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .student-name-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .student-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .student-id {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .unit-badge {
+            background: rgba(139, 92, 246, 0.15);
+            color: #c084fc;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Absences styling */
+        .absences-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .badge-absences {
+            background: var(--danger-glow);
+            color: #fda4af;
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            width: fit-content;
+        }
+
+        .absences-details-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            width: fit-content;
+            transition: var(--transition);
+        }
+
+        .absences-details-btn:hover {
+            color: var(--primary-light);
+        }
+
+        .absences-collapse {
+            display: none;
+            padding-left: 8px;
+            margin-top: 8px;
+            border-left: 2px solid var(--surface-border);
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .absences-collapse.show {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .missed-lesson-item {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .missed-lesson-item strong {
+            color: var(--text-main);
+        }
+
+        /* Phone & WhatsApp Actions */
+        .phone-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .phone-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        .phone-indicator.active { background: var(--success); box-shadow: 0 0 8px var(--success); }
+        .phone-indicator.inactive { background: var(--text-muted); }
+
+        .btn-whatsapp {
+            background: #25d366;
+            color: white;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            box-shadow: 0 4px 14px rgba(37, 211, 102, 0.2);
+        }
+
+        .btn-whatsapp:hover {
+            background: #20ba5a;
+            box-shadow: 0 6px 18px rgba(37, 211, 102, 0.4);
+        }
+
+        .btn-copy {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--surface-border);
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+
+        .btn-copy:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .action-cell {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        /* States */
+        .loader-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 60px 0;
+            gap: 16px;
+            color: var(--primary-light);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.4;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; max-height: 0; }
+            to { opacity: 1; max-height: 500px; }
+        }
+
+        @keyframes progressStripe {
+            from { background-position: 0 0; }
+            to { background-position: 40px 0; }
+        }
+
+        .animate-fadeIn {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .sync-layout {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .sync-actions {
+                justify-content: flex-end;
+            }
+            th {
+                padding: 14px 16px;
+            }
+            td {
+                padding: 16px;
+            }
+        }
+
+        /* ── Disparos Saved Tab ──────────────────────────────── */
+        .tabs-nav {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--surface-border);
+            border-radius: 12px;
+            padding: 6px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+        }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; animation: fadeIn 0.35s ease-out; }
+
+        /* Dispatch logs table */
+        .logs-table-wrap {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--card-radius);
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,.2);
+        }
+
+        .logs-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--surface-border);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .logs-toolbar h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logs-search {
+            flex: 1;
+            max-width: 320px;
+            position: relative;
+        }
+
+        .logs-search i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .logs-search .form-control {
+            padding-left: 36px;
+            width: 100%;
+            font-size: 0.85rem;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .modal-box {
+            background: #151c2c;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 16px;
+            padding: 32px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        .modal-box h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .modal-field label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+        .btn-danger:hover:not(:disabled) {
+            background: #e11d48;
+            box-shadow: 0 0 12px rgba(244,63,94,0.5);
+        }
+
+        .log-row td { vertical-align: middle; }
+        .log-note-cell {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 0.82rem;
+        }
+        .log-empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+        .log-empty i { font-size: 2.5rem; opacity: .35; margin-bottom: 12px; display: block; }
+
+        /* ── Automation Premium Cards ── */
+        .automations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .automation-card {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--card-radius);
+            padding: 24px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .automation-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            transition: var(--transition);
+        }
+
+        .automation-card.inactive::before {
+            background: var(--text-muted);
+        }
+
+        .automation-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .automation-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .automation-card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .automation-rule-details {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .automation-rule-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .automation-rule-item i {
+            width: 16px;
+            text-align: center;
+        }
+
+        .automation-rule-item strong {
+            color: var(--text-main);
+        }
+
+        .template-preview-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px dashed var(--surface-border);
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            max-height: 100px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .automation-card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 16px;
+        }
+        
+        .preview-student-row td {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Automation Modal -->
+    <div id="automation-modal" class="modal-overlay" style="display:none;" onclick="closeAutomationModal(event)">
+        <div class="modal-box" style="max-width: 650px;" onclick="event.stopPropagation()">
+            <h3 id="form-automation-title"><i class="fa-solid fa-gears" style="color:var(--primary-light)"></i> Criar Nova Automação</h3>
+            <input type="hidden" id="input-wa-id">
+            
+            <div class="modal-field">
+                <label>Nome da Automação *</label>
+                <input type="text" id="input-wa-name" class="form-control" placeholder="Ex: Faltas do Turno da Manhã">
+            </div>
+
+            <div class="modal-field">
+                <label>Template da Mensagem *</label>
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px;">
+                    Variáveis: <strong>{nome}</strong>, <strong>{faltas}</strong>, <strong>{aula}</strong>, <strong>{turma}</strong>, <strong>{curriculo}</strong>
+                </div>
+                <textarea id="input-wa-template" class="form-control" rows="4" placeholder="Digite o template da mensagem..."></textarea>
+            </div>
+
+            <div class="modal-field" style="margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" id="check-wa-custom-templates" onchange="toggleCustomTemplates()" style="width: 16px; height: 16px; cursor: pointer;">
+                <label for="check-wa-custom-templates" style="margin-bottom: 0; cursor: pointer; font-size: 0.85rem; font-weight: normal; user-select: none;">
+                    Personalizar mensagens por quantidade de faltas
+                </label>
+            </div>
+
+            <div id="container-wa-custom-templates" style="display: none; border-left: 2px solid var(--primary); padding-left: 12px; margin-bottom: 12px; background: rgba(255, 255, 255, 0.02); padding-top: 8px; padding-bottom: 8px; border-radius: 0 4px 4px 0;">
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 8px; font-style: italic;">
+                    Se deixados em branco, o template padrão acima será utilizado.
+                </div>
+                <div class="modal-field" style="margin-bottom: 8px;">
+                    <label style="font-size: 0.8rem; font-weight: 600;">Mensagem para 2 Faltas</label>
+                    <textarea id="input-wa-template-2" class="form-control" rows="2" placeholder="Ex: Olá {nome}... você tem 2 faltas..."></textarea>
+                </div>
+                <div class="modal-field" style="margin-bottom: 8px;">
+                    <label style="font-size: 0.8rem; font-weight: 600;">Mensagem para 3 Faltas</label>
+                    <textarea id="input-wa-template-3" class="form-control" rows="2" placeholder="Ex: Olá {nome}... você tem 3 faltas..."></textarea>
+                </div>
+                <div class="modal-field" style="margin-bottom: 8px;">
+                    <label style="font-size: 0.8rem; font-weight: 600;">Mensagem para 4 Faltas</label>
+                    <textarea id="input-wa-template-4" class="form-control" rows="2" placeholder="Ex: Olá {nome}... você tem 4 faltas..."></textarea>
+                </div>
+                <div class="modal-field" style="margin-bottom: 8px;">
+                    <label style="font-size: 0.8rem; font-weight: 600;">Mensagem para 5 ou mais Faltas</label>
+                    <textarea id="input-wa-template-5" class="form-control" rows="2" placeholder="Ex: Olá {nome}... você tem 5 ou mais faltas..."></textarea>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                <div class="modal-field">
+                    <label>Faltas Mínimas</label>
+                    <select id="input-wa-min-absences" class="select-control">
+                        <option value="2">2 faltas</option>
+                        <option value="3">3 faltas</option>
+                        <option value="4">4 faltas</option>
+                    </select>
+                </div>
+                <div class="modal-field">
+                    <label>Faltas Teto (Alerta Coordenação)</label>
+                    <select id="input-wa-max-absences" class="select-control">
+                        <option value="3">3 faltas</option>
+                        <option value="4">4 faltas</option>
+                        <option value="5">5 faltas</option>
+                        <option value="99">Sem limite</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                <div class="modal-field">
+                    <label>Turma Alvo</label>
+                    <select id="input-wa-turma" class="select-control">
+                        <option value="">Todas as Turmas</option>
+                    </select>
+                </div>
+                <div class="modal-field">
+                    <label>Turno Alvo</label>
+                    <select id="input-wa-turno" class="select-control">
+                        <option value="">Todos os Turnos</option>
+                        <option value="manha">Manhã (até 11h59)</option>
+                        <option value="tarde">Tarde (12h - 17h59)</option>
+                        <option value="noite">Noite (após 18h)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                <div class="modal-field">
+                    <label>Horário de Execução *</label>
+                    <input type="time" id="input-wa-cron-time" class="form-control">
+                </div>
+                <div class="modal-field">
+                    <label>Faltas de Quando?</label>
+                    <select id="input-wa-target-date" class="select-control">
+                        <option value="hoje">Apenas HOJE</option>
+                        <option value="ontem">Apenas ONTEM</option>
+                        <option value="ambas">HOJE ou ONTEM</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                <div class="modal-field">
+                    <label>Telefone da Coordenação (Teto)</label>
+                    <input type="text" id="input-wa-coord-phone" class="form-control" placeholder="Ex: 5511999999999">
+                </div>
+                <div class="modal-field">
+                    <label>Intervalo entre envios (min)</label>
+                    <input type="number" id="input-wa-delay-minutes" class="form-control" value="10" min="1" max="60">
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeAutomationModalDirect()">Cancelar</button>
+                <button class="btn" style="background: var(--primary);" onclick="saveWaConfig()">
+                    <i class="fa-solid fa-floppy-disk"></i> Salvar Automação
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview Modal -->
+    <div id="preview-modal" class="modal-overlay" style="display:none;" onclick="closePreviewModal(event)">
+        <div class="modal-box" style="max-width: 600px;" onclick="event.stopPropagation()">
+            <h3><i class="fa-solid fa-magnifying-glass" style="color:var(--warning)"></i> Prévia de Envio da Automação</h3>
+            <div id="preview-info" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--surface-border);">
+                <!-- Resumo das regras da automação -->
+            </div>
+            <div style="max-height: 300px; overflow-y: auto; margin-bottom: 20px;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+                    <thead>
+                        <tr>
+                            <th style="padding: 8px; text-align: left;">Aluno</th>
+                            <th style="padding: 8px; text-align: left;">Turma</th>
+                            <th style="padding: 8px; text-align: left;">Faltas</th>
+                            <th style="padding: 8px; text-align: left;">Telefone</th>
+                        </tr>
+                    </thead>
+                    <tbody id="preview-students-list">
+                        <!-- Alunos da prévia injetados via JS -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-actions" style="margin-top: 0;">
+                <button class="btn btn-outline" onclick="closePreviewModal()">Fechar</button>
+                <button class="btn btn-whatsapp" id="btn-force-run-automation" onclick="runAutomationNow()">
+                    <i class="fa-solid fa-bolt"></i> Disparar Regra Agora
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Log Modal -->
+    <div id="add-log-modal" class="modal-overlay" style="display:none;" onclick="closeAddLogModal(event)">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <h3><i class="fa-solid fa-paper-plane" style="color:var(--success)"></i> Registrar Disparo</h3>
+            <div class="modal-field">
+                <label>Nome do Contato *</label>
+                <input type="text" id="add-log-name" class="form-control" placeholder="Nome do aluno ou responsável">
+            </div>
+            <div class="modal-field">
+                <label>Telefone</label>
+                <input type="text" id="add-log-phone" class="form-control" placeholder="5511999999999">
+            </div>
+            <div class="modal-field">
+                <label>ID do Aluno (opcional)</label>
+                <input type="text" id="add-log-student-id" class="form-control" placeholder="MANUAL">
+            </div>
+            <div class="modal-field">
+                <label>Observação / Nota</label>
+                <textarea id="add-log-note" class="form-control" rows="3" placeholder="Ex: Mensagem enviada manualmente, aluno ligou de volta..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeAddLogModal()">Cancelar</button>
+                <button class="btn" style="background:var(--success);" onclick="saveNewLog()">
+                    <i class="fa-solid fa-floppy-disk"></i> Salvar Disparo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Log Modal -->
+    <div id="log-modal" class="modal-overlay" style="display:none;" onclick="closeLogModal(event)">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <h3><i class="fa-solid fa-pen-to-square" style="color:var(--primary-light)"></i> Editar Disparo</h3>
+            <input type="hidden" id="modal-log-idx">
+            <div class="modal-field">
+                <label>Nome do Contato</label>
+                <input type="text" id="modal-log-name" class="form-control" placeholder="Nome">
+            </div>
+            <div class="modal-field">
+                <label>Telefone</label>
+                <input type="text" id="modal-log-phone" class="form-control" placeholder="5511999999999">
+            </div>
+            <div class="modal-field">
+                <label>Observação / Nota</label>
+                <textarea id="modal-log-note" class="form-control" rows="3" placeholder="Adicione uma nota sobre este disparo..."></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeLogModal()">Cancelar</button>
+                <button class="btn" onclick="saveLogEdit()"><i class="fa-solid fa-floppy-disk"></i> Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container animate-fadeIn">
+        
+        <!-- Header -->
+        <div class="header">
+            <div class="header-title">
+                <h1><i class="fa-solid fa-graduation-cap"></i> Kaits Alunos Críticos</h1>
+                <p>Monitoramento e Prevenção de Evasão Escolar Standalone</p>
+            </div>
+            <div>
+                <span id="contacts-status" class="status-badge danger">
+                    <i class="fa-solid fa-address-book"></i> Sem Contatos
+                </span>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tabs-nav">
+            <button class="tab-btn active" id="tab-btn-alunos" onclick="switchTab('alunos')">
+                <i class="fa-solid fa-triangle-exclamation"></i> Alunos Críticos
+            </button>
+            <button class="tab-btn" id="tab-btn-disparos" onclick="switchTab('disparos')">
+                <i class="fa-solid fa-gears"></i> Automações Salvas
+                <span id="automations-count-badge" style="background:var(--primary-glow);color:var(--primary-light);border-radius:20px;padding:2px 8px;font-size:0.7rem;">0</span>
+            </button>
+        </div>
+
+        <!-- Sincronizador Card -->
+        <div class="sync-panel">
+            <div class="sync-layout">
+                <div class="sync-info">
+                    <div class="info-item">
+                        <span class="label">Último Sincronismo</span>
+                        <span class="value" id="last-sync-time"><i class="fa-regular fa-clock"></i> Nunca</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Token da API</span>
+                        <span class="value" id="token-display">
+                            <i class="fa-solid fa-key"></i> Não Configurado
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Servidor Standalone</span>
+                        <span class="value"><span class="status-badge success">Online</span></span>
+                    </div>
+                </div>
+                <div class="sync-actions">
+                    <button class="btn btn-outline" id="btn-wa-queue" onclick="toggleQueueBox()">
+                        <i class="fa-solid fa-list-check"></i> Fila WA (<span id="queue-count">0</span>)
+                    </button>
+                    <button class="btn btn-outline" id="btn-toggle-token" onclick="toggleTokenConfig()">
+                        <i class="fa-solid fa-key"></i> Configurar Token
+                    </button>
+                    <button class="btn" id="btn-sync" onclick="startSync()">
+                        <i class="fa-solid fa-rotate"></i> Sincronizar Aulas
+                    </button>
+                </div>
+            </div>
+
+            <!-- Token Management Form -->
+            <div class="token-config-box" id="token-box">
+                <h4 style="font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; color: var(--text-main);">Atualizar Token Kaits</h4>
+                <div class="input-group">
+                    <input type="password" id="input-token" class="form-control" placeholder="Insira o Token de Integração Kaits API...">
+                    <button class="btn" onclick="saveToken()">Salvar Token</button>
+                </div>
+            </div>
+
+            <!-- WhatsApp Queue Box -->
+            <div class="wa-config-box" id="queue-box" style="max-height: 400px; overflow-y: auto;">
+                <h4 style="font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; color: var(--text-main);">
+                    Fila de Disparos Automáticos
+                    <span id="queue-status-text" style="font-size: 0.8rem; font-weight: normal; margin-left: 10px; color: var(--text-muted);">Processando...</span>
+                </h4>
+                <ul id="queue-list" style="list-style: none; padding: 0; margin: 0; font-size: 0.85rem; color: var(--text-muted);">
+                    <li>Nenhum aluno na fila no momento.</li>
+                </ul>
+            </div>
+
+            <!-- Sync Progress Bar -->
+            <div class="sync-progress-container" id="progress-box">
+                <div class="progress-header">
+                    <span style="font-weight: 600;" id="progress-percent">Sincronizando: 0%</span>
+                    <span id="progress-fraction" style="color: var(--text-muted);">0 / 0 aulas</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progress-bar"></div>
+                </div>
+                <div class="current-task" id="current-task">
+                    <i class="fa-solid fa-spinner fa-spin"></i> Inicializando conexão...
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <!-- TAB: Alunos Críticos                                        -->
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <div id="tab-panel-alunos" class="tab-panel active">
+
+        <!-- Metrics Section -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-icon rose">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div class="metric-info">
+                    <h3 id="metric-critical">-</h3>
+                    <p>Alunos Críticos</p>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-icon green">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+                <div class="metric-info">
+                    <h3 id="metric-mapped">-</h3>
+                    <p>Contatos Mapeados</p>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-icon indigo">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div class="metric-info">
+                    <h3 id="metric-analyzed">-</h3>
+                    <p>Total Analisados</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Panel -->
+        <div class="filter-panel">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="filter-search" class="form-control" placeholder="Buscar aluno por nome ou codinome..." oninput="applyFilters()">
+            </div>
+            <div class="filter-select">
+                <select id="filter-absences" class="select-control" onchange="applyFilters()">
+                    <option value="2">Mínimo 2 Faltas Consecutivas</option>
+                    <option value="3">Mínimo 3 Faltas Consecutivas</option>
+                    <option value="4">Mínimo 4 Faltas Consecutivas</option>
+                </select>
+            </div>
+            <div class="filter-select">
+                <select id="filter-date" class="select-control" onchange="applyFilters()">
+                    <option value="ambas">Aulas: Qualquer Data</option>
+                    <option value="hoje">Aulas de Hoje</option>
+                    <option value="ontem">Aulas de Ontem</option>
+                </select>
+            </div>
+            <div class="filter-select">
+                <select id="filter-codename" class="select-control" onchange="applyFilters()">
+                    <option value="">Todos os Codinomes</option>
+                    <!-- Dynamically populated -->
+                </select>
+            </div>
+        </div>
+
+        <!-- Main Data Table Container -->
+        <div class="data-container">
+            
+            <div id="table-loader" class="loader-container">
+                <i class="fa-solid fa-circle-notch fa-spin fa-2x"></i>
+                <span>Processando dados dos alunos...</span>
+            </div>
+
+            <div id="table-empty" class="empty-state" style="display: none;">
+                <i class="fa-solid fa-face-smile" style="color: var(--success);"></i>
+                <h3 style="color: white; margin-bottom: 6px;">Nenhum aluno em alerta!</h3>
+                <p>Todos os alunos estão frequentes ou a base de dados ainda não foi sincronizada.</p>
+            </div>
+
+            <div class="table-responsive" id="table-content" style="display: none;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Aluno</th>
+                            <th>Aulas Perdidas</th>
+                            <th>Contato</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students-table-body">
+                        <!-- Dynamic student rows -->
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        </div><!-- /tab-panel-alunos -->
+
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <!-- TAB: Disparos Salvos                                        -->
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <div id="tab-panel-disparos" class="tab-panel">
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+                <div>
+                    <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 10px;">
+                        <i class="fa-solid fa-gears" style="color: var(--primary-light);"></i> Automações Salvas
+                    </h2>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 4px;">
+                        Configure as regras e horários que o sistema usará diariamente para enviar mensagens de faltas.
+                    </p>
+                </div>
+                <button class="btn" onclick="openAutomationForm()" style="background: var(--primary); box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);">
+                    <i class="fa-solid fa-plus"></i> Nova Automação
+                </button>
+            </div>
+
+            <!-- Grid de Automações -->
+            <div class="automations-grid" id="automations-list-container">
+                <!-- Cards injetados via JS -->
+            </div>
+
+            <!-- Histórico Individual Secundário (Logs) -->
+            <div style="margin-top: 40px; border-top: 1px dashed var(--surface-border); padding-top: 24px;">
+                <button class="absences-details-btn" onclick="toggleLogsCollapse()" style="font-size: 0.95rem; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-list-check"></i> 
+                    <span id="label-logs-collapse">Ver Histórico de Envios Individuais (Logs)</span>
+                    <i class="fa-solid fa-chevron-down" id="icon-logs-collapse" style="font-size:0.75rem; transition: var(--transition);"></i>
+                </button>
+                
+                <div class="absences-collapse" id="logs-collapse-box" style="margin-top: 16px; border-left: none; padding-left: 0;">
+                    <div class="logs-table-wrap">
+                        <div class="logs-toolbar">
+                            <h2><i class="fa-solid fa-paper-plane" style="color:var(--primary-light)"></i> Log de Mensagens Enviadas</h2>
+                            <div class="logs-search">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input type="text" id="logs-search-input" class="form-control" placeholder="Buscar por nome ou telefone..." oninput="renderLogs()">
+                            </div>
+                            <div style="display:flex;gap:8px;">
+                                <button class="btn btn-outline" onclick="openAddLogModal()" title="Registrar disparo manual" style="border-color:var(--success);color:var(--success); padding: 8px 14px; font-size: 0.8rem;">
+                                    <i class="fa-solid fa-plus"></i> Novo Disparo Manual
+                                </button>
+                                <button class="btn btn-outline" onclick="loadLogs()" title="Recarregar" style="padding: 8px 14px; font-size: 0.8rem;">
+                                    <i class="fa-solid fa-rotate"></i> Recarregar
+                                </button>
+                                <button class="btn btn-danger" onclick="clearAllLogs()" title="Limpar tudo" style="padding: 8px 14px; font-size: 0.8rem;">
+                                    <i class="fa-solid fa-trash"></i> Limpar Tudo
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table id="logs-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Contato</th>
+                                        <th>Telefone</th>
+                                        <th>Aluno ID</th>
+                                        <th>Data / Hora</th>
+                                        <th>Nota</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="logs-tbody">
+                                    <tr><td colspan="7" class="log-empty"><i class="fa-solid fa-spinner fa-spin"></i><span>Carregando...</span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /tab-panel-disparos -->
+
+    </div><!-- /container -->
+
+    <script>
+        // Global State
+        let allStudents = [];
+        let isSyncingActive = false;
+        let automationsList = [];
+        let allLogs = [];
+
+        // ─────────────────────────────────────────────────────────────────────
+        // TAB SWITCHING
+        // ─────────────────────────────────────────────────────────────────────
+        let activePreviewAutomation = null; // Guardar automação sendo visualizada na prévia
+
+        // ─────────────────────────────────────────────────────────────────────
+        // TAB SWITCHING
+        // ─────────────────────────────────────────────────────────────────────
+        function switchTab(tabName) {
+            ['alunos','disparos'].forEach(t => {
+                document.getElementById(`tab-panel-${t}`).classList.toggle('active', t === tabName);
+                document.getElementById(`tab-btn-${t}`).classList.toggle('active', t === tabName);
+            });
+            if (tabName === 'disparos') {
+                fetchAutomations();
+                if (document.getElementById('logs-collapse-box').classList.contains('show')) {
+                    loadLogs();
+                }
+            }
+        }
+
+        // Toggle Logs Collapse
+        function toggleLogsCollapse() {
+            const box = document.getElementById('logs-collapse-box');
+            const label = document.getElementById('label-logs-collapse');
+            const icon = document.getElementById('icon-logs-collapse');
+            
+            if (box.classList.contains('show')) {
+                box.classList.remove('show');
+                label.textContent = 'Ver Histórico de Envios Individuais (Logs)';
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                box.classList.add('show');
+                label.textContent = 'Ocultar Histórico de Envios Individuais (Logs)';
+                icon.style.transform = 'rotate(180deg)';
+                loadLogs();
+            }
+        }
+
+        // ─────────────────────────────────────────────────────────────────────
+        // DISPATCH LOGS
+        // ─────────────────────────────────────────────────────────────────────
+        async function loadLogs() {
+            try {
+                const res = await fetch('/api/whatsapp/logs');
+                allLogs = await res.json();
+                renderLogs();
+            } catch(e) {
+                document.getElementById('logs-tbody').innerHTML =
+                    `<tr><td colspan="7" class="log-empty"><i class="fa-solid fa-circle-exclamation"></i><br>Erro ao carregar logs.</td></tr>`;
+            }
+        }
+
+        function renderLogs() {
+            const search = (document.getElementById('logs-search-input').value || '').toLowerCase().trim();
+            const tbody = document.getElementById('logs-tbody');
+
+            const filtered = allLogs.filter(l => {
+                if (!search) return true;
+                return (l.contactName || '').toLowerCase().includes(search) ||
+                       (l.phoneNumber || '').includes(search) ||
+                       (l.studentId  || '').toLowerCase().includes(search);
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="log-empty">
+                    <i class="fa-solid fa-inbox"></i><br>
+                    ${search ? 'Nenhum resultado para "' + search + '".' : 'Nenhum disparo registrado ainda.'}
+                </td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((l, i) => {
+                const realIdx = allLogs.indexOf(l);
+                const dateStr = l.date ? new Date(l.date).toLocaleString('pt-BR') : '—';
+                const note = l.note ? `<span title="${escapeHtml(l.note)}">${escapeHtml(l.note.substring(0,40))}${l.note.length > 40 ? '…' : ''}</span>` : `<span style="opacity:.4">—</span>`;
+                const isCoord = l.studentId === 'COORD_REPORT';
+                return `
+                <tr class="log-row animate-fadeIn" style="animation-delay:${i*0.02}s">
+                    <td style="color:var(--text-muted);font-size:.8rem;">${i + 1}</td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <div style="width:34px;height:34px;background:linear-gradient(135deg,${isCoord?'#f59e0b,#ef4444':'#3b82f6,#8b5cf6'});border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:.85rem;flex-shrink:0;">
+                                ${(l.contactName||'?')[0].toUpperCase()}
+                            </div>
+                            <span style="font-weight:600;">${l.contactName || '—'}</span>
+                            ${isCoord ? '<span class="unit-badge" style="background:rgba(245,158,11,.15);color:#fbbf24;border-color:rgba(245,158,11,.3);">Coord</span>' : ''}
+                        </div>
+                    </td>
+                    <td style="font-family:monospace;font-size:.85rem;">${l.phoneNumber || '—'}</td>
+                    <td style="font-size:.78rem;color:var(--text-muted);">${l.studentId || '—'}</td>
+                    <td style="font-size:.82rem;white-space:nowrap;">${dateStr}</td>
+                    <td class="log-note-cell">${note}</td>
+                    <td>
+                        <div style="display:flex;gap:6px;">
+                            <button class="btn btn-outline" style="padding:6px 10px;font-size:.8rem;" title="Editar" onclick="openLogModal(${realIdx})">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button class="btn btn-danger" style="padding:6px 10px;font-size:.8rem;" title="Excluir" onclick="deleteLog(${realIdx}, this)">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function openLogModal(realIdx) {
+            const l = allLogs[realIdx];
+            if (!l) return;
+            document.getElementById('modal-log-idx').value   = realIdx;
+            document.getElementById('modal-log-name').value  = l.contactName  || '';
+            document.getElementById('modal-log-phone').value = l.phoneNumber  || '';
+            document.getElementById('modal-log-note').value  = l.note         || '';
+            document.getElementById('log-modal').style.display = 'flex';
+        }
+
+        function closeLogModal(e) {
+            if (e && e.target !== document.getElementById('log-modal')) return;
+            document.getElementById('log-modal').style.display = 'none';
+        }
+
+        async function saveLogEdit() {
+            const idx         = parseInt(document.getElementById('modal-log-idx').value, 10);
+            const contactName = document.getElementById('modal-log-name').value.trim();
+            const phoneNumber = document.getElementById('modal-log-phone').value.trim();
+            const note        = document.getElementById('modal-log-note').value.trim();
+
+            const fileIdx = allLogs.length - 1 - idx;
+
+            try {
+                const res = await fetch(`/api/whatsapp/logs/${fileIdx}`, {
+                    method: 'PUT',
+                    headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({ contactName, phoneNumber, note })
+                });
+                const data = await res.json();
+                if (data.sucesso === '1') {
+                    document.getElementById('log-modal').style.display = 'none';
+                    await loadLogs();
+                } else {
+                    alert('Erro: ' + (data.error || 'desconhecido'));
+                }
+            } catch(e) {
+                alert('Falha ao salvar edição.');
+            }
+        }
+
+        async function deleteLog(idx, btn) {
+            if (!confirm('Tem certeza que deseja excluir este registro de disparo?')) return;
+            const fileIdx = allLogs.length - 1 - idx;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+            try {
+                const res = await fetch(`/api/whatsapp/logs/${fileIdx}`, { method: 'DELETE' });
+                const data = await res.json();
+                if (data.sucesso === '1') {
+                    await loadLogs();
+                } else {
+                    alert('Erro: ' + (data.error || 'desconhecido'));
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                }
+            } catch(e) {
+                alert('Falha ao excluir registro.');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+            }
+        }
+
+        async function clearAllLogs() {
+            if (!confirm('⚠️ Isto irá apagar TODO o histórico de disparos permanentemente. Confirma?')) return;
+            try {
+                const res = await fetch('/api/whatsapp/logs', { method: 'DELETE' });
+                const data = await res.json();
+                if (data.sucesso === '1') await loadLogs();
+                else alert('Erro: ' + (data.error || 'desconhecido'));
+            } catch(e) {
+                alert('Falha ao limpar histórico.');
+            }
+        }
+
+        // ─────────────────────────────────────────────────────────────────────
+        // ADD DISPATCH LOG MANUALLY
+        // ─────────────────────────────────────────────────────────────────────
+        function openAddLogModal(prefill = {}) {
+            document.getElementById('add-log-name').value       = prefill.contactName || '';
+            document.getElementById('add-log-phone').value      = prefill.phoneNumber || '';
+            document.getElementById('add-log-student-id').value = prefill.studentId   || '';
+            document.getElementById('add-log-note').value       = prefill.note        || '';
+            document.getElementById('add-log-modal').style.display = 'flex';
+        }
+
+        function closeAddLogModal(e) {
+            if (e && e.target !== document.getElementById('add-log-modal')) return;
+            document.getElementById('add-log-modal').style.display = 'none';
+        }
+
+        async function saveNewLog() {
+            const contactName = document.getElementById('add-log-name').value.trim();
+            const phoneNumber = document.getElementById('add-log-phone').value.trim();
+            const studentId   = document.getElementById('add-log-student-id').value.trim();
+            const note        = document.getElementById('add-log-note').value.trim();
+
+            if (!contactName && !phoneNumber) {
+                alert('Preencha pelo menos o Nome ou o Telefone.');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/whatsapp/logs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contactName, phoneNumber, studentId, note })
+                });
+                const data = await res.json();
+                if (data.sucesso === '1') {
+                    document.getElementById('add-log-modal').style.display = 'none';
+                    await loadLogs();
+                    switchTab('disparos');
+                } else {
+                    alert('Erro: ' + (data.error || 'desconhecido'));
+                }
+            } catch(e) {
+                alert('Falha ao salvar disparo.');
+            }
+        }
+
+        // Helper para data (ontem ou hoje) -> retorna YYYY-MM-DD
+        function getDateString(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        // Fetch configurations on startup
+        async function fetchConfig() {
+            try {
+                const response = await fetch('/api/config');
+                const data = await response.json();
+                
+                const displayEl = document.getElementById('token-display');
+                if (data.tokenConfigured) {
+                    displayEl.innerHTML = `<i class="fa-solid fa-key"></i> Ativo (últimos digitos: ${data.tokenLast4})`;
+                } else {
+                    displayEl.innerHTML = `<i class="fa-solid fa-key" style="color: var(--danger);"></i> Não Configurado`;
+                }
+
+                const contactsEl = document.getElementById('contacts-status');
+                if (data.hasContacts) {
+                    contactsEl.className = 'status-badge success';
+                    contactsEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> Contatos Ativos`;
+                } else {
+                    contactsEl.className = 'status-badge danger';
+                    contactsEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Sem contatos`;
+                }
+            } catch (err) {
+                console.error("Erro ao obter configurações do servidor", err);
+            }
+
+            fetchAutomations();
+        }
+
+        async function fetchAutomations() {
+            try {
+                const res = await fetch('/api/automations');
+                automationsList = await res.json();
+                document.getElementById('automations-count-badge').textContent = automationsList.length;
+                renderAutomations();
+            } catch (err) {
+                console.error("Erro ao obter automações", err);
+            }
+        }
+
+        function renderAutomations() {
+            const listEl = document.getElementById('automations-list-container');
+            if (!automationsList || automationsList.length === 0) {
+                listEl.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 40px; background: rgba(255,255,255,0.02); border: 1px dashed var(--surface-border); border-radius: 8px;">Nenhuma automação configurada. Clique em 'Nova Automação' para criar.</div>`;
+                return;
+            }
+
+            let html = '';
+            automationsList.forEach(a => {
+                const badgeClass = a.active ? 'success' : 'danger';
+                const badgeText = a.active ? 'Ativa' : 'Pausada';
+                const turnLabel = a.turno ? (a.turno === 'manha' ? 'Manhã' : a.turno === 'tarde' ? 'Tarde' : 'Noite') : 'Todos os Turnos';
+                const targetTurma = a.turma || 'Todas as Turmas';
+                const dateLabel = a.targetDate === 'hoje' ? 'Hoje' : a.targetDate === 'ontem' ? 'Ontem' : 'Hoje ou Ontem';
+                
+                let highlightedTemplate = (a.template || '')
+                    .replace(/{nome}/g, '<strong style="color: #60a5fa;">{nome}</strong>')
+                    .replace(/{faltas}/g, '<strong style="color: #f87171;">{faltas}</strong>')
+                    .replace(/{aula}/g, '<strong style="color: #34d399;">{aula}</strong>')
+                    .replace(/{turma}/g, '<strong style="color: #fbbf24;">{turma}</strong>')
+                    .replace(/{curriculo}/g, '<strong style="color: #c084fc;">{curriculo}</strong>');
+
+                html += `
+                    <div class="automation-card ${a.active ? '' : 'inactive'} animate-fadeIn">
+                        <div class="automation-card-header">
+                            <div>
+                                <span class="status-badge ${badgeClass}" style="margin-bottom: 6px; display: inline-block;">${badgeText}</span>
+                                <h3 class="automation-card-title">${a.name}</h3>
+                            </div>
+                        </div>
+                        
+                        <div class="automation-rule-details">
+                            <div class="automation-rule-item">
+                                <i class="fa-regular fa-clock" style="color: var(--warning);"></i>
+                                <span>Verificação: Todo dia às <strong>${a.cronTime}</strong></span>
+                            </div>
+                            <div class="automation-rule-item">
+                                <i class="fa-solid fa-graduation-cap" style="color: var(--primary-light);"></i>
+                                <span>Turma: <strong>${targetTurma}</strong></span>
+                            </div>
+                            <div class="automation-rule-item">
+                                <i class="fa-solid fa-circle-half-stroke" style="color: #38bdf8;"></i>
+                                <span>Turno: <strong>${turnLabel}</strong></span>
+                            </div>
+                            <div class="automation-rule-item">
+                                <i class="fa-regular fa-calendar" style="color: var(--success);"></i>
+                                <span>Faltas de: <strong>${dateLabel}</strong></span>
+                            </div>
+                            <div class="automation-rule-item">
+                                <i class="fa-solid fa-circle-exclamation" style="color: var(--danger);"></i>
+                                <span>Regra: Mínimo de <strong>${a.minAbsences}</strong> faltas</span>
+                            </div>
+                            ${a.coordPhone ? `
+                            <div class="automation-rule-item">
+                                <i class="fa-solid fa-shield-halved" style="color: #a78bfa;"></i>
+                                <span>Teto: Alunos com ><strong>${a.maxAbsences}</strong> faltas vão para coordenação</span>
+                            </div>` : ''}
+                        </div>
+
+                        <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 600; margin-bottom: -8px;">
+                            Template Padrão (Fallback):
+                        </div>
+                        <div class="template-preview-box">
+                            ${highlightedTemplate}
+                        </div>
+
+                        ${(() => {
+                            let customTemplatesHtml = '';
+                            if (a.templatesByAbsence) {
+                                const entries = Object.entries(a.templatesByAbsence).filter(([k, v]) => v.trim() !== '');
+                                if (entries.length > 0) {
+                                    customTemplatesHtml = `<div style="font-size: 0.75rem; margin-top: 10px; border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 10px;">`;
+                                    entries.forEach(([abs, temp]) => {
+                                        const label = abs === "5" ? "5 ou mais" : abs;
+                                        let highlightedTemp = temp
+                                            .replace(/{nome}/g, '<strong style="color: #60a5fa;">{nome}</strong>')
+                                            .replace(/{faltas}/g, '<strong style="color: #f87171;">{faltas}</strong>')
+                                            .replace(/{aula}/g, '<strong style="color: #34d399;">{aula}</strong>')
+                                            .replace(/{turma}/g, '<strong style="color: #fbbf24;">{turma}</strong>')
+                                            .replace(/{curriculo}/g, '<strong style="color: #c084fc;">{curriculo}</strong>');
+                                        customTemplatesHtml += `
+                                            <div style="margin-bottom: 8px;">
+                                                <span style="background: rgba(129, 140, 248, 0.15); border: 1px solid rgba(129, 140, 248, 0.3); font-size: 0.65rem; padding: 1px 6px; border-radius: 4px; font-weight: 700; color: #a5b4fc; display: inline-block; margin-bottom: 4px; text-transform: uppercase;">Mensagem de ${label} faltas</span>
+                                                <div style="color: var(--text-muted); font-size: 0.75rem; background: rgba(0,0,0,0.15); padding: 8px; border-radius: 4px; white-space: pre-wrap; border-left: 2px solid #818cf8; line-height: 1.4;">${highlightedTemp}</div>
+                                            </div>
+                                        `;
+                                    });
+                                    customTemplatesHtml += `</div>`;
+                                }
+                            }
+                            return customTemplatesHtml;
+                        })()}
+
+                        <div class="automation-card-actions">
+                            <button class="btn btn-outline" style="padding: 6px 10px; font-size: 0.8rem;" onclick="toggleAutomationState('${a.id}', ${!a.active})" title="${a.active ? 'Pausar Automação' : 'Ativar Automação'}">
+                                <i class="fa-solid ${a.active ? 'fa-pause' : 'fa-play'}"></i> ${a.active ? 'Pausar' : 'Ativar'}
+                            </button>
+                            <button class="btn btn-outline" style="padding: 6px 10px; font-size: 0.8rem;" onclick="editAutomation('${a.id}')" title="Editar Configurações">
+                                <i class="fa-solid fa-pen"></i> Editar
+                            </button>
+                            <button class="btn btn-outline" style="padding: 6px 10px; font-size: 0.8rem; border-color: var(--warning); color: var(--warning);" onclick="showAutomationPreview('${a.id}')" title="Ver Prévia de Envios">
+                                <i class="fa-solid fa-magnifying-glass"></i> Prévia
+                            </button>
+                            <button class="btn btn-outline" style="padding: 6px 10px; font-size: 0.8rem; border-color: var(--danger); color: var(--danger); margin-left: auto;" onclick="deleteAutomation('${a.id}')" title="Excluir Automação">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            listEl.innerHTML = html;
+        }
+
+        function openAutomationForm() {
+            document.getElementById('form-automation-title').innerHTML = '<i class="fa-solid fa-gears" style="color:var(--primary-light)"></i> Criar Nova Automação';
+            
+            document.getElementById('input-wa-id').value = '';
+            document.getElementById('input-wa-name').value = '';
+            document.getElementById('input-wa-template').value = "Olá {nome}, notamos que você faltou em {faltas} aulas consecutivas (última falta: {aula}). Aconteceu alguma coisa?";
+            document.getElementById('input-wa-min-absences').value = 2;
+            document.getElementById('input-wa-max-absences').value = 99;
+            document.getElementById('input-wa-turma').value = '';
+            document.getElementById('input-wa-turno').value = '';
+            document.getElementById('input-wa-cron-time').value = '19:00';
+            document.getElementById('input-wa-target-date').value = 'hoje';
+            document.getElementById('input-wa-coord-phone').value = '';
+            document.getElementById('input-wa-delay-minutes').value = 10;
+
+            // Reset custom templates
+            document.getElementById('check-wa-custom-templates').checked = false;
+            document.getElementById('container-wa-custom-templates').style.display = 'none';
+            document.getElementById('input-wa-template-2').value = '';
+            document.getElementById('input-wa-template-3').value = '';
+            document.getElementById('input-wa-template-4').value = '';
+            document.getElementById('input-wa-template-5').value = '';
+
+            document.getElementById('automation-modal').style.display = 'flex';
+        }
+
+        function toggleCustomTemplates() {
+            const checked = document.getElementById('check-wa-custom-templates').checked;
+            document.getElementById('container-wa-custom-templates').style.display = checked ? 'block' : 'none';
+        }
+
+        function closeAutomationModalDirect() {
+            document.getElementById('automation-modal').style.display = 'none';
+        }
+
+        function closeAutomationModal(e) {
+            if (e && e.target !== document.getElementById('automation-modal')) return;
+            document.getElementById('automation-modal').style.display = 'none';
+        }
+
+        function editAutomation(id) {
+            const a = automationsList.find(x => x.id === id);
+            if (!a) return;
+            
+            document.getElementById('form-automation-title').innerHTML = '<i class="fa-solid fa-gears" style="color:var(--primary-light)"></i> Editar Automação';
+            
+            document.getElementById('input-wa-id').value = a.id;
+            document.getElementById('input-wa-name').value = a.name || '';
+            document.getElementById('input-wa-template').value = a.template || '';
+            document.getElementById('input-wa-min-absences').value = a.minAbsences || 2;
+            document.getElementById('input-wa-max-absences').value = a.maxAbsences || 99;
+            document.getElementById('input-wa-turma').value = a.turma || '';
+            document.getElementById('input-wa-turno').value = a.turno || '';
+            document.getElementById('input-wa-cron-time').value = a.cronTime || '19:00';
+            document.getElementById('input-wa-target-date').value = a.targetDate || 'hoje';
+            document.getElementById('input-wa-coord-phone').value = a.coordPhone || '';
+            document.getElementById('input-wa-delay-minutes').value = a.delayMinutes || 10;
+
+            // Populate custom templates
+            const hasCustom = a.templatesByAbsence && Object.values(a.templatesByAbsence).some(v => v);
+            document.getElementById('check-wa-custom-templates').checked = !!hasCustom;
+            document.getElementById('container-wa-custom-templates').style.display = hasCustom ? 'block' : 'none';
+            document.getElementById('input-wa-template-2').value = (a.templatesByAbsence && a.templatesByAbsence["2"]) || '';
+            document.getElementById('input-wa-template-3').value = (a.templatesByAbsence && a.templatesByAbsence["3"]) || '';
+            document.getElementById('input-wa-template-4').value = (a.templatesByAbsence && a.templatesByAbsence["4"]) || '';
+            document.getElementById('input-wa-template-5').value = (a.templatesByAbsence && a.templatesByAbsence["5"]) || '';
+
+            document.getElementById('automation-modal').style.display = 'flex';
+        }
+
+        async function toggleAutomationState(id, newState) {
+            try {
+                const res = await fetch(`/api/automations/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ active: newState })
+                });
+                if (res.ok) await fetchAutomations();
+            } catch(e) { alert("Erro ao mudar estado."); }
+        }
+
+        async function deleteAutomation(id) {
+            if (!confirm("Tem certeza que deseja excluir esta automação?")) return;
+            try {
+                const res = await fetch(`/api/automations/${id}`, { method: 'DELETE' });
+                if (res.ok) await fetchAutomations();
+            } catch(e) { alert("Erro ao excluir."); }
+        }
+
+        function showAutomationPreview(automationId) {
+            const a = automationsList.find(x => x.id === automationId);
+            if (!a) return;
+            activePreviewAutomation = a;
+
+            const dateHoje = getDateString(0);
+            const dateOntem = getDateString(-1);
+
+            const filtered = allStudents.filter(s => {
+                const matchesMin = s.faltasConsecutivas >= a.minAbsences;
+                const matchesMax = s.faltasConsecutivas <= a.maxAbsences;
+                const matchesTurma = !a.turma || s.ultimaTurma === a.turma;
+                const studentTurno = getTurnoFromTurma(s.ultimaTurma);
+                const matchesTurno = !a.turno || studentTurno === a.turno;
+                
+                let matchDate = true;
+                const cleanDate = s.ultimaDataFalta ? s.ultimaDataFalta.replace(/'/g, '') : ""; 
+                if (a.targetDate === 'hoje' && cleanDate !== dateHoje) matchDate = false;
+                if (a.targetDate === 'ontem' && cleanDate !== dateOntem) matchDate = false;
+                if (a.targetDate === 'ambas' && cleanDate !== dateHoje && cleanDate !== dateOntem) matchDate = false;
+
+                return matchesMin && matchesMax && matchesTurma && matchesTurno && matchDate;
+            });
+
+            const targetTurma = a.turma || 'Todas as Turmas';
+            const turnLabel = a.turno ? (a.turno === 'manha' ? 'Manhã' : a.turno === 'tarde' ? 'Tarde' : 'Noite') : 'Todos';
+            const dateLabel = a.targetDate === 'hoje' ? 'Hoje' : a.targetDate === 'ontem' ? 'Ontem' : 'Hoje ou Ontem';
+            
+            document.getElementById('preview-info').innerHTML = `
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; font-weight: 500;">
+                    <span style="background: rgba(255, 255, 255, 0.05); padding: 2px 8px; border-radius: 4px;">Turma: ${targetTurma}</span>
+                    <span style="background: rgba(255, 255, 255, 0.05); padding: 2px 8px; border-radius: 4px;">Turno: ${turnLabel}</span>
+                    <span style="background: rgba(255, 255, 255, 0.05); padding: 2px 8px; border-radius: 4px;">Faltas de: ${dateLabel}</span>
+                    <span style="background: rgba(255, 255, 255, 0.05); padding: 2px 8px; border-radius: 4px;">Regra: ≥ ${a.minAbsences} faltas</span>
+                    <span style="background: var(--primary-glow); color: var(--primary-light); padding: 2px 8px; border-radius: 4px; font-weight: bold;">Elegíveis: ${filtered.length} aluno(s)</span>
+                </div>
+            `;
+
+            const tbody = document.getElementById('preview-students-list');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 24px;">Nenhum aluno atende a esta regra no momento.</td></tr>`;
+            } else {
+                tbody.innerHTML = filtered.map(s => `
+                    <tr class="preview-student-row">
+                        <td style="font-weight: 600; color: var(--text-main);">${s.nome}</td>
+                        <td>${s.ultimaTurma}</td>
+                        <td style="font-weight: bold; color: var(--danger);">${s.faltasConsecutivas}</td>
+                        <td style="font-family: monospace;">${s.telefone || '<span style="opacity: 0.5; font-style: italic;">Sem fone</span>'}</td>
+                    </tr>
+                `).join('');
+            }
+
+            document.getElementById('preview-modal').style.display = 'flex';
+        }
+
+        function closePreviewModal(e) {
+            if (e && e.target !== document.getElementById('preview-modal')) return;
+            document.getElementById('preview-modal').style.display = 'none';
+        }
+
+        async function runAutomationNow() {
+            if (!activePreviewAutomation) return;
+            const a = activePreviewAutomation;
+
+            const dateHoje = getDateString(0);
+            const dateOntem = getDateString(-1);
+
+            const targetStudents = allStudents.filter(s => {
+                const matchesMin = s.faltasConsecutivas >= a.minAbsences;
+                const matchesMax = s.faltasConsecutivas <= a.maxAbsences;
+                const matchesTurma = !a.turma || s.ultimaTurma === a.turma;
+                const studentTurno = getTurnoFromTurma(s.ultimaTurma);
+                const matchesTurno = !a.turno || studentTurno === a.turno;
+                
+                let matchDate = true;
+                const cleanDate = s.ultimaDataFalta ? s.ultimaDataFalta.replace(/'/g, '') : ""; 
+                if (a.targetDate === 'hoje' && cleanDate !== dateHoje) matchDate = false;
+                if (a.targetDate === 'ontem' && cleanDate !== dateOntem) matchDate = false;
+                if (a.targetDate === 'ambas' && cleanDate !== dateHoje && cleanDate !== dateOntem) matchDate = false;
+
+                return matchesMin && matchesMax && matchesTurma && matchesTurno && matchDate && s.telefone; // must have phone
+            });
+
+            if (targetStudents.length === 0) {
+                alert("Nenhum aluno elegível com telefone válido para envio no momento.");
+                return;
+            }
+
+            if (confirm(`Deseja forçar o disparo IMEDIATO da automação "${a.name}" para ${targetStudents.length} aluno(s)?`)) {
+                document.getElementById('preview-modal').style.display = 'none';
+                try {
+                    const response = await fetch('/api/whatsapp/send-bulk', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ 
+                            targetStudents, 
+                            template: {
+                                template: a.template,
+                                templatesByAbsence: a.templatesByAbsence
+                            } 
+                        })
+                    });
+                    const data = await response.json();
+                    if (data.sucesso === "1") {
+                        alert(data.msg);
+                        updateQueueStatus();
+                    } else {
+                        alert("Erro ao disparar: " + data.error);
+                    }
+                } catch (e) {
+                    alert("Erro de comunicação com o servidor.");
+                }
+            }
+        }
+
+        // Fetch student report data
+        async function loadReportData() {
+            document.getElementById('table-loader').style.display = 'flex';
+            document.getElementById('table-content').style.display = 'none';
+            document.getElementById('table-empty').style.display = 'none';
+
+            try {
+                const response = await fetch('/api/criticos');
+                const data = await response.json();
+
+                if (data.sucesso === "1") {
+                    allStudents = data.criticos || [];
+                    
+                    document.getElementById('metric-analyzed').textContent = data.totalAnalisados || 0;
+                    document.getElementById('metric-critical').textContent = allStudents.length;
+
+                    // Mapped contacts calculation
+                    const mappedCount = allStudents.filter(s => s.telefone !== '').length;
+                    document.getElementById('metric-mapped').textContent = mappedCount;
+
+                    populateCodenameFilter();
+                    renderStudents();
+                } else {
+                    showEmptyState();
+                }
+            } catch (err) {
+                console.error("Erro ao buscar dados de alunos críticos", err);
+                showEmptyState();
+            } finally {
+                document.getElementById('table-loader').style.display = 'none';
+            }
+        }
+
+        function showEmptyState() {
+            document.getElementById('table-loader').style.display = 'none';
+            document.getElementById('table-content').style.display = 'none';
+            document.getElementById('table-empty').style.display = 'block';
+        }
+
+        // Dynamically populate codename and turma filter
+        function populateCodenameFilter() {
+            const selectCodename = document.getElementById('filter-codename');
+            const selectTurma = document.getElementById('input-wa-turma');
+            const codenames = new Set();
+            const turmas = new Set();
+            
+            allStudents.forEach(s => {
+                if (s.codinome) codenames.add(s.codinome);
+                if (s.ultimaTurma) turmas.add(s.ultimaTurma);
+            });
+
+            const sortedCodenames = Array.from(codenames).sort();
+            const sortedTurmas = Array.from(turmas).sort();
+            
+            let htmlCodename = '<option value="">Todos os Codinomes</option>';
+            sortedCodenames.forEach(c => {
+                htmlCodename += `<option value="${c}">${c}</option>`;
+            });
+            selectCodename.innerHTML = htmlCodename;
+
+            let htmlTurma = '<option value="">Todas as Turmas</option>';
+            sortedTurmas.forEach(t => {
+                htmlTurma += `<option value="${t}">${t}</option>`;
+            });
+            // Preserve current form selection
+            const currentTurma = selectTurma.value;
+            selectTurma.innerHTML = htmlTurma;
+            if(sortedTurmas.includes(currentTurma)) {
+                selectTurma.value = currentTurma;
+            }
+        }
+
+        // Apply filters in real time
+        function applyFilters() {
+            renderStudents();
+        }
+
+        // Render table
+        function renderStudents() {
+            const search = document.getElementById('filter-search').value.toLowerCase().trim();
+            const minAbsences = parseInt(document.getElementById('filter-absences').value, 10);
+            const codename = document.getElementById('filter-codename').value;
+            const filterDate = document.getElementById('filter-date').value;
+            const tbody = document.getElementById('students-table-body');
+            
+            const dateHoje = getDateString(0);
+            const dateOntem = getDateString(-1);
+
+            const filtered = allStudents.filter(s => {
+                const matchSearch = search ? (
+                    s.nome.toLowerCase().includes(search) || 
+                    (s.codinome && s.codinome.toLowerCase().includes(search))
+                ) : true;
+                const matchAbsences = s.faltasConsecutivas >= minAbsences;
+                const matchCodename = codename ? (s.codinome === codename) : true;
+                
+                // Filtro visual de data
+                let matchDate = true;
+                if (filterDate) {
+                    const cleanDate = s.ultimaDataFalta.replace(/'/g, ''); 
+                    if (filterDate === 'hoje' && cleanDate !== dateHoje) matchDate = false;
+                    if (filterDate === 'ontem' && cleanDate !== dateOntem) matchDate = false;
+                    if (filterDate === 'ambas' && cleanDate !== dateHoje && cleanDate !== dateOntem) matchDate = false;
+                }
+
+                return matchSearch && matchAbsences && matchCodename && matchDate;
+            });
+
+            if (filtered.length === 0) {
+                document.getElementById('table-content').style.display = 'none';
+                document.getElementById('table-empty').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('table-empty').style.display = 'none';
+            document.getElementById('table-content').style.display = 'block';
+
+            let html = '';
+            filtered.forEach((s, index) => {
+                const initials = s.nome.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
+                
+                // Detailed absence list
+                let lessonsHtml = '';
+                s.aulasPerdidas.forEach(a => {
+                    const cleanDate = a.data.replace(/'/g, '');
+                    const dateParts = cleanDate.split('-');
+                    const formattedDate = dateParts.length === 3 ? `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}` : cleanDate;
+                    
+                    lessonsHtml += `
+                        <div class="missed-lesson-item">
+                            <i class="fa-regular fa-calendar-minus" style="color: var(--danger); margin-right:6px;"></i>
+                            <strong>${formattedDate}</strong>: ${a.turma} (${a.curriculo})
+                        </div>
+                    `;
+                });
+
+                // Phone formatting
+                let phoneHtml = '';
+                if (s.telefone) {
+                    phoneHtml = `
+                        <div class="phone-container">
+                            <span class="phone-indicator active"></span>
+                            <span>${s.telefone}</span>
+                        </div>
+                    `;
+                } else {
+                    phoneHtml = `
+                        <div class="phone-container">
+                            <span class="phone-indicator inactive"></span>
+                            <span style="color: var(--text-muted); font-style: italic;">Não mapeado</span>
+                        </div>
+                    `;
+                }
+
+                // WhatsApp template prefilled
+                const firstWordName = s.nome.split(' ')[0];
+                const cleanLastDate = s.ultimaDataFalta.replace(/'/g, '');
+                const dParts = cleanLastDate.split('-');
+                const fLastDate = dParts.length === 3 ? `${dParts[2]}/${dParts[1]}/${dParts[0]}` : cleanLastDate;
+                
+                let messageText = "Template não configurado.";
+                // We don't have a single waConfig anymore, so we rely on the form value or the first automation just for UI preview inside the table
+                const activeTemplate = document.getElementById('input-wa-template').value || (automationsList.length > 0 ? automationsList[0].template : '{nome}');
+                if (activeTemplate) {
+                    messageText = activeTemplate
+                        .replace(/{nome}/g, firstWordName)
+                        .replace(/{faltas}/g, s.faltasConsecutivas)
+                        .replace(/{aula}/g, fLastDate)
+                        .replace(/{turma}/g, s.ultimaTurma);
+                }
+                
+                const actionsHtml = s.telefone ? `
+                    <div class="action-cell">
+                        <button class="btn btn-copy" onclick="copyText('${escapeHtml(messageText)}', this)" title="Copiar Mensagem de Alerta">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                        <a href="https://web.whatsapp.com/send?phone=${s.rawTelefone}&text=${encodeURIComponent(messageText)}" 
+                           target="_blank" class="btn btn-whatsapp" title="Enviar no WhatsApp Web">
+                            <i class="fa-brands fa-whatsapp"></i> Enviar
+                        </a>
+                    </div>
+                ` : `
+                    <div class="action-cell">
+                        <button class="btn btn-copy" onclick="copyText('${escapeHtml(messageText)}', this)" title="Copiar Mensagem de Alerta">
+                            <i class="fa-regular fa-copy"></i> Copiar Msg
+                        </button>
+                    </div>
+                `;
+
+                html += `
+                    <tr class="animate-fadeIn" style="animation-delay: ${index * 0.03}s">
+                        <td>
+                            <div class="student-cell">
+                                <div class="student-avatar">${initials}</div>
+                                <div class="student-name-container">
+                                    <div class="student-name-row">
+                                        <span class="student-name">${s.nome}</span>
+                                        ${s.codinome ? `<span class="unit-badge">${s.codinome}</span>` : ''}
+                                        <span class="unit-badge" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa; border-color: rgba(59, 130, 246, 0.3);"><i class="fa-solid fa-chalkboard-user"></i> ${s.ultimaTurma}</span>
+                                        <span class="unit-badge" style="background: rgba(16, 185, 129, 0.15); color: #34d399; border-color: rgba(16, 185, 129, 0.3);"><i class="fa-solid fa-language"></i> ${s.ultimoCurriculo || 'Desconhecido'}</span>
+                                    </div>
+                                    <span class="student-id">Matrícula: ${s.idMatric}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="absences-cell">
+                                <span class="badge-absences">
+                                    <i class="fa-solid fa-circle-exclamation"></i> ${s.faltasConsecutivas} Faltas
+                                </span>
+                                <button class="absences-details-btn" onclick="toggleAbsencesCollapse('${s.idMatric}')">
+                                    <span id="label-collapse-${s.idMatric}">Mostrar Detalhes</span>
+                                    <i class="fa-solid fa-chevron-down" id="icon-collapse-${s.idMatric}" style="font-size:0.7rem; transition: var(--transition);"></i>
+                                </button>
+                                <div class="absences-collapse" id="collapse-${s.idMatric}">
+                                    ${lessonsHtml}
+                                </div>
+                            </div>
+                        </td>
+                        <td>${phoneHtml}</td>
+                        <td>${actionsHtml}</td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        // Toggle Expandable absences panel
+        function toggleAbsencesCollapse(idMatric) {
+            const collapse = document.getElementById(`collapse-${idMatric}`);
+            const label = document.getElementById(`label-collapse-${idMatric}`);
+            const icon = document.getElementById(`icon-collapse-${idMatric}`);
+            
+            if (collapse.classList.contains('show')) {
+                collapse.classList.remove('show');
+                label.textContent = 'Mostrar Detalhes';
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                collapse.classList.add('show');
+                label.textContent = 'Ocultar Detalhes';
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        // Toggle Token Form
+        function toggleTokenConfig() {
+            const box = document.getElementById('token-box');
+            document.getElementById('queue-box').classList.remove('active');
+            box.classList.toggle('active');
+        }
+
+        function toggleQueueBox() {
+            const box = document.getElementById('queue-box');
+            document.getElementById('token-box').classList.remove('active');
+            box.classList.toggle('active');
+            if (box.classList.contains('active')) {
+                updateQueueStatus();
+            }
+        }
+
+        // Fetch Queue Status
+        async function updateQueueStatus() {
+            try {
+                const res = await fetch('/api/whatsapp/queue-status');
+                const data = await res.json();
+                
+                document.getElementById('queue-count').innerText = data.queueLength;
+                
+                const statusText = data.isProcessing 
+                    ? `<span style="color: var(--warning);"><i class="fa-solid fa-spinner fa-spin"></i> Processando envios (1 a cada 10-15 min)</span>`
+                    : `<span style="color: var(--success);"><i class="fa-solid fa-check"></i> Fila Concluída / Parada</span>`;
+                document.getElementById('queue-status-text').innerHTML = statusText;
+
+                const listEl = document.getElementById('queue-list');
+                if (data.queuedStudents && data.queuedStudents.length > 0) {
+                    listEl.innerHTML = data.queuedStudents.map((s, i) => 
+                        `<li style="padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                            <strong style="color: var(--text-main);">${i+1}. ${s.name}</strong> 
+                            <span style="font-size: 0.75rem;">(${s.phone})</span>
+                        </li>`
+                    ).join('');
+                } else {
+                    listEl.innerHTML = '<li>Nenhum envio pendente no momento.</li>';
+                }
+            } catch(e) {
+                console.error("Erro ao ler fila", e);
+            }
+        }
+
+        // Start interval to update queue count every 15s
+        setInterval(updateQueueStatus, 15000);
+        updateQueueStatus(); // initial call
+
+        // Helper para descobrir turno a partir do nome da turma (ex: 07h00_Megadeth)
+        function getTurnoFromTurma(turmaNome) {
+            if (!turmaNome) return 'desconhecido';
+            const match = turmaNome.match(/(\d{2})h(\d{2})/);
+            if (match) {
+                const hour = parseInt(match[1], 10);
+                if (hour < 12) return 'manha';
+                if (hour < 18) return 'tarde';
+                return 'noite';
+            }
+            return 'desconhecido';
+        }
+
+        // Save WA Config (Create or Update Automation)
+        async function saveWaConfig() {
+            const id = document.getElementById('input-wa-id').value;
+            const name = document.getElementById('input-wa-name').value.trim();
+            const template = document.getElementById('input-wa-template').value;
+            const minAbsences = document.getElementById('input-wa-min-absences').value;
+            const maxAbsences = document.getElementById('input-wa-max-absences').value;
+            const turma = document.getElementById('input-wa-turma').value;
+            const turno = document.getElementById('input-wa-turno').value;
+            const cronTime = document.getElementById('input-wa-cron-time').value;
+            const targetDate = document.getElementById('input-wa-target-date').value;
+            const coordPhone = document.getElementById('input-wa-coord-phone').value.trim();
+            const delayMinutes = document.getElementById('input-wa-delay-minutes').value;
+            
+            if (!name || !template) {
+                alert("O Nome da Automação e o Template são obrigatórios.");
+                return;
+            }
+
+            const customActive = document.getElementById('check-wa-custom-templates').checked;
+            const templatesByAbsence = {};
+            if (customActive) {
+                templatesByAbsence["2"] = document.getElementById('input-wa-template-2').value;
+                templatesByAbsence["3"] = document.getElementById('input-wa-template-3').value;
+                templatesByAbsence["4"] = document.getElementById('input-wa-template-4').value;
+                templatesByAbsence["5"] = document.getElementById('input-wa-template-5').value;
+            }
+
+            const payload = { 
+                name,
+                template, 
+                templatesByAbsence,
+                minAbsences: parseInt(minAbsences, 10),
+                maxAbsences: parseInt(maxAbsences, 10),
+                turma,
+                turno,
+                cronTime,
+                targetDate,
+                coordPhone,
+                delayMinutes: parseInt(delayMinutes, 10) || 10
+            };
+
+            const url = id ? `/api/automations/${id}` : `/api/automations`;
+            const method = id ? 'PUT' : 'POST';
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+
+                if (data.sucesso === "1") {
+                    alert(data.msg);
+                    closeAutomationModalDirect();
+                    await fetchAutomations();
+                } else {
+                    alert("Erro: " + data.error);
+                }
+            } catch (err) {
+                alert("Falha ao salvar automação.");
+            }
+        }
+
+        // Confirm Bulk Send Action (using current form filters)
+        async function confirmBulkSend() {
+            const minAbsences = parseInt(document.getElementById('input-wa-min-absences').value) || 2;
+            const maxAbsences = parseInt(document.getElementById('input-wa-max-absences').value) || 99;
+            const turma = document.getElementById('input-wa-turma').value;
+            const turno = document.getElementById('input-wa-turno').value;
+            const targetDate = document.getElementById('input-wa-target-date').value;
+            const template = document.getElementById('input-wa-template').value;
+            const name = document.getElementById('input-wa-name').value || "Teste";
+
+            if(!template) return alert("Template vazio.");
+
+            // Recalculate target students
+            const dateHoje = getDateString(0);
+            const dateOntem = getDateString(-1);
+
+            const targetStudents = allStudents.filter(s => {
+                const matchesMin = s.faltasConsecutivas >= minAbsences;
+                const matchesMax = s.faltasConsecutivas <= maxAbsences;
+                const matchesTurma = turma === "" || s.ultimaTurma === turma;
+                const studentTurno = getTurnoFromTurma(s.ultimaTurma);
+                const matchesTurno = turno === "" || studentTurno === turno;
+                
+                let matchDate = true;
+                const cleanDate = s.ultimaDataFalta ? s.ultimaDataFalta.replace(/'/g, '') : ""; 
+                if (targetDate === 'hoje' && cleanDate !== dateHoje) matchDate = false;
+                if (targetDate === 'ontem' && cleanDate !== dateOntem) matchDate = false;
+                if (targetDate === 'ambas' && cleanDate !== dateHoje && cleanDate !== dateOntem) matchDate = false;
+
+                return matchesMin && matchesMax && matchesTurma && matchesTurno && matchDate && s.telefone; // must have phone
+            });
+
+            if (targetStudents.length === 0) {
+                alert("Nenhum aluno atende às regras definidas no formulário agora.");
+                return;
+            }
+
+            const customActive = document.getElementById('check-wa-custom-templates').checked;
+            let templatePayload = template;
+            if (customActive) {
+                templatePayload = {
+                    template: template,
+                    templatesByAbsence: {
+                        "2": document.getElementById('input-wa-template-2').value,
+                        "3": document.getElementById('input-wa-template-3').value,
+                        "4": document.getElementById('input-wa-template-4').value,
+                        "5": document.getElementById('input-wa-template-5').value
+                    }
+                };
+            }
+
+            const confirmMsg = `FORÇAR DISPARO (${name}):\nSerão enfileirados disparos automáticos via API para ${targetStudents.length} aluno(s).\n\nConfirma o envio AGORA?`;
+            
+            if (confirm(confirmMsg)) {
+                try {
+                    const response = await fetch('/api/whatsapp/send-bulk', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ 
+                            targetStudents, 
+                            template: templatePayload 
+                        })
+                    });
+                    const data = await response.json();
+                    if (data.sucesso === "1") {
+                        alert(data.msg);
+                        updateQueueStatus(); // update visual queue
+                    } else {
+                        alert("Erro ao iniciar disparos: " + data.error);
+                    }
+                } catch (e) {
+                    alert("Erro de comunicação com o servidor.");
+                }
+            }
+        }
+
+        function downloadPreview() {
+            const minAbsences = document.getElementById('input-wa-min-absences').value;
+            const maxAbsences = document.getElementById('input-wa-max-absences').value;
+            const turma = document.getElementById('input-wa-turma').value;
+            const turno = document.getElementById('input-wa-turno').value;
+            const targetDate = document.getElementById('input-wa-target-date').value;
+            
+            const qs = new URLSearchParams({ minAbsences, maxAbsences, turma, turno, targetDate });
+            window.location.href = '/api/export-preview?' + qs.toString();
+        }
+
+        // Save token to memory
+        async function saveToken() {
+            const token = document.getElementById('input-token').value.trim();
+            if (!token) {
+                alert("Por favor, digite um token válido.");
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token })
+                });
+                const data = await response.json();
+
+                if (data.sucesso === "1") {
+                    alert(data.msg);
+                    document.getElementById('input-token').value = '';
+                    document.getElementById('token-box').classList.remove('active');
+                    fetchConfig();
+                } else {
+                    alert("Erro: " + data.error);
+                }
+            } catch (err) {
+                alert("Falha ao salvar token no servidor.");
+            }
+        }
+
+        // Copy Text Helper
+        function copyText(text, btnElement) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalHtml = btnElement.innerHTML;
+                btnElement.innerHTML = `<i class="fa-solid fa-check" style="color: var(--success);"></i>`;
+                setTimeout(() => {
+                    btnElement.innerHTML = originalHtml;
+                }, 2000);
+            }).catch(err => {
+                alert("Erro ao copiar mensagem.");
+            });
+        }
+
+        // HTML escaping helper
+        function escapeHtml(text) {
+            return text
+                .replace(/'/g, "\\'")
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        // Start Synchronization
+        async function startSync() {
+            if (isSyncingActive) return;
+
+            const syncBtn = document.getElementById('btn-sync');
+            syncBtn.disabled = true;
+            syncBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Sincronizando...`;
+
+            try {
+                const response = await fetch('/api/sync/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const data = await response.json();
+                
+                if (data.sucesso === "1") {
+                    document.getElementById('progress-box').classList.add('active');
+                    isSyncingActive = true;
+                    pollSyncStatus();
+                } else {
+                    alert("Falha ao sincronizar: " + data.error);
+                    resetSyncButton();
+                }
+            } catch (err) {
+                alert("Erro de conexão ao iniciar sincronização.");
+                resetSyncButton();
+            }
+        }
+
+        function resetSyncButton() {
+            const syncBtn = document.getElementById('btn-sync');
+            syncBtn.disabled = false;
+            syncBtn.innerHTML = `<i class="fa-solid fa-rotate"></i> Sincronizar Aulas`;
+            isSyncingActive = false;
+        }
+
+        // Poll Sync Status in real-time
+        async function pollSyncStatus() {
+            if (!isSyncingActive) return;
+
+            try {
+                const response = await fetch('/api/sync/status');
+                const status = await response.json();
+
+                // Update UI elements
+                document.getElementById('progress-percent').textContent = `Sincronizando: ${status.progress}%`;
+                document.getElementById('progress-fraction').textContent = `${status.progress > 20 ? status.progress - 20 : 0} % Processado (${status.total} aulas encontradas)`;
+                document.getElementById('progress-bar').style.width = `${status.progress}%`;
+                document.getElementById('current-task').innerHTML = `<i class="fa-solid fa-spinner fa-spin" style="margin-right:8px;"></i> ${status.currentTask}`;
+
+                if (status.isSyncing) {
+                    setTimeout(pollSyncStatus, 1500);
+                } else {
+                    // Sync finished
+                    isSyncingActive = false;
+                    document.getElementById('progress-box').classList.remove('active');
+                    resetSyncButton();
+                    
+                    // Display completed alert and reload
+                    if (status.currentTask.includes('concluída')) {
+                        alert("Sincronização realizada com sucesso! Relatório atualizado.");
+                    } else {
+                        alert("Sincronização encerrada. Status: " + status.currentTask);
+                    }
+                    
+                    if (status.lastSyncTime) {
+                        const date = new Date(status.lastSyncTime);
+                        document.getElementById('last-sync-time').innerHTML = `<i class="fa-regular fa-clock"></i> ${date.toLocaleDateString()} ${date.toLocaleTimeString()}`;
+                    }
+
+                    fetchConfig();
+                    loadReportData();
+                }
+            } catch (err) {
+                console.error("Erro ao verificar status da sincronização", err);
+                setTimeout(pollSyncStatus, 2000);
+            }
+        }
+
+        // Check if sync was already running
+        async function checkRunningSync() {
+            try {
+                const response = await fetch('/api/sync/status');
+                const status = await response.json();
+                
+                if (status.lastSyncTime) {
+                    const date = new Date(status.lastSyncTime);
+                    document.getElementById('last-sync-time').innerHTML = `<i class="fa-regular fa-clock"></i> ${date.toLocaleDateString()} ${date.toLocaleTimeString()}`;
+                }
+
+                if (status.isSyncing) {
+                    document.getElementById('progress-box').classList.add('active');
+                    const syncBtn = document.getElementById('btn-sync');
+                    syncBtn.disabled = true;
+                    syncBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Sincronizando...`;
+                    isSyncingActive = true;
+                    pollSyncStatus();
+                }
+            } catch (e){}
+        }
+
+        // Startup Initialization
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchConfig();
+            checkRunningSync();
+            loadReportData();
+            loadLogs(); // pre-load badge count
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  analyzer:
+    build: .
+    container_name: kaits-analyzer
+    ports:
+      - "4001:4001"
+    env_file:
+      - .env
+    volumes:
+      # Mapeia a pasta de cache/banco de dados para não perder após reiniciar
+      - ./data:/usr/src/app/data
+      
+      # Mapeia o arquivo de contatos que fica na pasta anterior
+      - ../contatos_extraidos.json:/usr/src/contatos_extraidos.json
+    
+    restart: unless-stopped

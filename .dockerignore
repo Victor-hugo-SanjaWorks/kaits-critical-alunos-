@@ -1,0 +1,10 @@
+node_modules
+npm-debug.log
+.dockerignore
+Dockerfile
+.env
+data/
+scratch/
+response.json
+.git
+.gitignore
