@@ -196,7 +196,7 @@ function getDateString(offsetDays = 0) {
 }
 function getTurnoFromTurma(turmaNome) {
     if (!turmaNome) return 'desconhecido';
-    const match = turmaNome.match(/(\d{2})h(\d{2})/);
+    const match = turmaNome.match(/(\d{1,2})h(\d{2})/);
     if (match) {
         const hour = parseInt(match[1], 10);
         if (hour < 12) return 'manha';

@@ -99,8 +99,7 @@ async function syncTelefones(cacheDir, token, matriculasArray) {
                 });
                 
                 if (res.ok) {
-                    const text = await res.text();
-                    const json = JSON.parse(text);
+                    const json = await parseKaitsResponse(res, `Telefone Aluno ${idAlun}`);
                     if (json.sucesso === '1' && json.aluno) {
                         const fones = json.aluno.fones || [];
                         // Busca celular ou WhatsApp primeiro, senão pega qualquer um
@@ -273,8 +272,7 @@ async function runFullSync(token, cacheDir) {
                 });
                 
                 if (responseSingle.ok) {
-                    const txt = await responseSingle.text();
-                    const rawSingle = JSON.parse(txt);
+                    const rawSingle = await parseKaitsResponse(responseSingle, `Aula ${idAula}`);
                     setCache(cacheDir, `aula_detalhe_${idAula}`, rawSingle);
                 }
             } catch (e) {

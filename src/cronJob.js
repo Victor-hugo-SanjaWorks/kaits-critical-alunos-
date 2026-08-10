@@ -21,7 +21,7 @@ function getDateString(offsetDays = 0) {
 // Helper para descobrir turno a partir do nome da turma
 function getTurnoFromTurma(turmaNome) {
     if (!turmaNome) return 'desconhecido';
-    const match = turmaNome.match(/(\d{2})h(\d{2})/);
+    const match = turmaNome.match(/(\d{1,2})h(\d{2})/);
     if (match) {
         const hour = parseInt(match[1], 10);
         if (hour < 12) return 'manha';
@@ -58,8 +58,26 @@ function loadAutomations() {
     return [];
 }
 
-async function executeDailyRoutine(automationConfig) {
-    console.log(`[CRON] Iniciando rotina: "${automationConfig.name}"...`);
+async function executeSyncRoutine(automationConfig) {
+    console.log(`[CRON] Iniciando pré-sincronização para: "${automationConfig.name}"...`);
+    
+    const token = process.env.KAITS_TOKEN;
+    if (!token) {
+        console.error(`[CRON - ${automationConfig.name}] Abortado: Token KAITS_TOKEN não configurado no .env`);
+        return;
+    }
+
+    console.log(`[CRON - ${automationConfig.name}] Sincronizando dados mais recentes da Kaits...`);
+    try {
+        await runFullSync(token, DATA_DIR);
+        console.log(`[CRON - ${automationConfig.name}] Sincronização prévia concluída com sucesso.`);
+    } catch (e) {
+        console.error(`[CRON - ${automationConfig.name}] Erro na sincronização prévia...`, e);
+    }
+}
+
+async function executeDispatchRoutine(automationConfig) {
+    console.log(`[CRON] Iniciando rotina de disparos: "${automationConfig.name}"...`);
     
     const token = process.env.KAITS_TOKEN;
     if (!token) {
@@ -72,19 +90,9 @@ async function executeDailyRoutine(automationConfig) {
         return;
     }
 
-    // 1. Sincronizar dados da Kaits
-    console.log(`[CRON - ${automationConfig.name}] Sincronizando dados mais recentes da Kaits...`);
-    try {
-        await runFullSync(token, DATA_DIR);
-        console.log(`[CRON - ${automationConfig.name}] Sincronização concluída com sucesso.`);
-    } catch (e) {
-        console.error(`[CRON - ${automationConfig.name}] Erro na sincronização. Abortando disparos...`, e);
-        return;
-    }
-
     // 2. Obter alunos
     console.log(`[CRON - ${automationConfig.name}] Analisando alunos críticos...`);
-    const { criticalStudents } = getCriticalStudents(DATA_DIR);
+    const { criticos: criticalStudents } = getCriticalStudents(DATA_DIR);
 
     if (!criticalStudents || criticalStudents.length === 0) {
         console.log(`[CRON - ${automationConfig.name}] Nenhum aluno crítico encontrado no momento.`);
@@ -177,15 +185,27 @@ function startCron() {
             minute = "00";
         }
 
-        const cronExpression = `${parseInt(minute, 10)} ${parseInt(hour, 10)} * * *`;
+        const cronExpressionDispatch = `${parseInt(minute, 10)} ${parseInt(hour, 10)} * * *`;
         
-        console.log(`[CRON] Automação "${config.name}" configurada para rodar todos os dias às ${hour}:${minute}`);
+        let d = new Date();
+        d.setHours(parseInt(hour, 10), parseInt(minute, 10), 0, 0);
+        d.setMinutes(d.getMinutes() - 30);
+        const syncHour = d.getHours();
+        const syncMinute = d.getMinutes();
+        const cronExpressionSync = `${syncMinute} ${syncHour} * * *`;
+        
+        console.log(`[CRON] Automação "${config.name}" configurada para sincronizar às ${String(syncHour).padStart(2,'0')}:${String(syncMinute).padStart(2,'0')} e disparar às ${hour}:${minute}`);
 
-        const task = cron.schedule(cronExpression, () => {
-            executeDailyRoutine(config);
+        const taskSync = cron.schedule(cronExpressionSync, () => {
+            executeSyncRoutine(config);
+        });
+
+        const taskDispatch = cron.schedule(cronExpressionDispatch, () => {
+            executeDispatchRoutine(config);
         });
         
-        activeCronJobs[config.id] = task;
+        activeCronJobs[`${config.id}_sync`] = taskSync;
+        activeCronJobs[`${config.id}_dispatch`] = taskDispatch;
     });
 }
 
