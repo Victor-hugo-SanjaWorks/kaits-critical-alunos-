@@ -127,6 +127,7 @@ app.post('/api/automations', (req, res) => {
         name: data.name,
         active: data.active !== undefined ? data.active : true,
         template: data.template,
+        templateSemResponsavel: data.templateSemResponsavel || "",
         templatesByAbsence: data.templatesByAbsence || {},
         minAbsences: parseInt(data.minAbsences) || 2,
         maxAbsences: parseInt(data.maxAbsences) || 99,
@@ -157,6 +158,7 @@ app.put('/api/automations/:id', (req, res) => {
         name: data.name !== undefined ? data.name : automations[index].name,
         active: data.active !== undefined ? data.active : automations[index].active,
         template: data.template !== undefined ? data.template : automations[index].template,
+        templateSemResponsavel: data.templateSemResponsavel !== undefined ? data.templateSemResponsavel : automations[index].templateSemResponsavel,
         templatesByAbsence: data.templatesByAbsence !== undefined ? data.templatesByAbsence : automations[index].templatesByAbsence,
         minAbsences: data.minAbsences !== undefined ? parseInt(data.minAbsences) : automations[index].minAbsences,
         maxAbsences: data.maxAbsences !== undefined ? parseInt(data.maxAbsences) : automations[index].maxAbsences,
@@ -222,7 +224,7 @@ app.get('/api/export-preview', (req, res) => {
         const dateOntem = getDateString(-1);
         
         let csvContent = '\uFEFF'; // BOM para Excel
-        csvContent += "Nome,Telefone,Faltas,Turma,Status de Envio\n";
+        csvContent += "Nome,Contato,Telefone,Faltas,Turma,Status de Envio\n";
         
         for (const s of criticalStudents) {
             let status = "ENVIARIA";
@@ -249,8 +251,9 @@ app.get('/api/export-preview', (req, res) => {
             
             const nomeEscapado = `"${s.nomeCompleto.replace(/"/g, '""')}"`;
             const turmaEscapada = `"${s.ultimaTurma.replace(/"/g, '""')}"`;
-            
-            csvContent += `${nomeEscapado},${s.telefone || "Sem telefone"},${s.faltasConsecutivas},${turmaEscapada},"${status}"\n`;
+            const contatoEscapado = `"${(s.nomeContato || s.nomeCompleto).replace(/"/g, '""')}"`;
+
+            csvContent += `${nomeEscapado},${contatoEscapado},${s.telefone || "Sem telefone"},${s.faltasConsecutivas},${turmaEscapada},"${status}"\n`;
         }
         
         res.setHeader('Content-Type', 'text/csv; charset=utf-8');

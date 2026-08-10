@@ -90,29 +90,52 @@ async function syncTelefones(cacheDir, token, matriculasArray) {
     console.log(`[Sync] Verificando telefones para ${activeAlunos.length} alunos ativos...`);
     
     for (const idAlun of activeAlunos) {
-        if (!telefones[idAlun]) {
+        // Entradas de deploys anteriores ficaram salvas em formato mais antigo
+        // (string pura, ou objeto sem telefoneAluno/nascimentoAluno). Tratamos
+        // isso como "não migrado" e forçamos o refetch.
+        const entry = telefones[idAlun];
+        const needsMigration = !entry || typeof entry === 'string' || entry.telefoneAluno === undefined;
+        if (needsMigration) {
             try {
                 const res = await fetchKaits('https://api.kaits.com.br/alunos/', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
                     body: `token=${encodeURIComponent(token)}&acao=umAluno&idAluno=${idAlun}`
                 });
-                
+
                 if (res.ok) {
                     const json = await parseKaitsResponse(res, `Telefone Aluno ${idAlun}`);
                     if (json.sucesso === '1' && json.aluno) {
                         const fones = json.aluno.fones || [];
-                        // Busca celular ou WhatsApp primeiro, senão pega qualquer um
+                        const responsaveis = json.aluno.responsaveis || [];
+
+                        // Prioriza o responsável pedagógico (motivo do contato é falta em aula,
+                        // não cobrança), depois o financeiro como melhor sinal disponível na ausência
+                        // de flag pedagógica, e por último o primeiro responsável cadastrado.
+                        const responsavel = responsaveis.find(r => r.ehPedagogico === 1)
+                            || responsaveis.find(r => r.ehFinanceiro === 1)
+                            || responsaveis[0];
+
+                        const respTelefoneRaw = responsavel ? (responsavel.cel || responsavel.fone || '') : '';
+                        const respTelefoneLimpo = respTelefoneRaw.replace(/\D/g, '');
+
                         const cel = fones.find(f => f.tipo && (f.tipo.toLowerCase().includes('celular') || f.tipo.toLowerCase().includes('whats'))) || fones[0];
-                        if (cel) {
-                            telefones[idAlun] = `${cel.ddi || '55'}${cel.ddd || ''}${cel.fone}`;
-                            updated = true;
-                        } else {
-                            telefones[idAlun] = 'N/A'; // Marca para não buscar de novo
-                            updated = true;
-                        }
+                        const telefoneAlunoLimpo = cel ? `${cel.ddi || '55'}${cel.ddd || ''}${cel.fone}`.replace(/\D/g, '') : '';
+
+                        // Guardamos os DOIS telefones (aluno e responsável) separadamente:
+                        // a decisão de qual usar (maioridade) é feita em tempo de leitura em
+                        // analyzer.js, não aqui, pra não depender de re-sincronizar quando o
+                        // aluno completa 18 anos.
+                        telefones[idAlun] = {
+                            telefoneAluno: telefoneAlunoLimpo || 'N/A',
+                            telefoneResponsavel: respTelefoneLimpo || null,
+                            nomeResponsavel: (responsavel && respTelefoneLimpo) ? (responsavel.nome || '') : null,
+                            relacionamentoResponsavel: (responsavel && respTelefoneLimpo) ? (responsavel.relacionamento || '') : '',
+                            nascimentoAluno: json.aluno.nascimento || ''
+                        };
+                        updated = true;
                     } else {
-                        telefones[idAlun] = 'N/A';
+                        telefones[idAlun] = { telefoneAluno: 'N/A', telefoneResponsavel: null, nomeResponsavel: null, relacionamentoResponsavel: '', nascimentoAluno: '' };
                         updated = true;
                     }
                 }

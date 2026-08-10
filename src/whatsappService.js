@@ -86,8 +86,11 @@ class WhatsAppService {
         for (const student of studentsData) {
             // Verifica se o aluno tem telefone válido e não foi contatado nas últimas 24h
             if (student.rawTelefone && !this.hasBeenSentRecently(student.idMatric) && !this.queue.some(q => q.studentId === student.idMatric)) {
-                
-                const firstWordName = student.nome.split(' ')[0];
+
+                const alunoFirstName = student.nome.split(' ')[0];
+                // {nome} se refere a quem vai LER a mensagem: o responsável quando existir,
+                // senão o próprio aluno (fallback). {aluno} é sempre o nome do aluno.
+                const firstWordName = student.nomeContato ? student.nomeContato.split(' ')[0] : alunoFirstName;
                 const cleanLastDate = student.ultimaDataFalta.replace(/'/g, '');
                 const dParts = cleanLastDate.split('-');
                 const fLastDate = dParts.length === 3 ? `${dParts[2]}/${dParts[1]}/${dParts[0]}` : cleanLastDate;
@@ -98,7 +101,7 @@ class WhatsAppService {
                     templateText = templateTextOrConfig;
                 } else if (templateTextOrConfig && typeof templateTextOrConfig === 'object') {
                     const absCount = student.faltasConsecutivas.toString();
-                    
+
                     // Se a quantidade de faltas for maior ou igual a 5, tenta pegar o template de 5 se existir
                     const resolvedAbsCount = (student.faltasConsecutivas >= 5 && templateTextOrConfig.templatesByAbsence && templateTextOrConfig.templatesByAbsence["5"]) ? "5" : absCount;
 
@@ -107,18 +110,30 @@ class WhatsAppService {
                     } else {
                         templateText = templateTextOrConfig.template || "";
                     }
+
+                    // Quando a mensagem vai direto para o aluno (sem responsável cadastrado),
+                    // um template escrito como "seu filho {aluno}..." não faz sentido. Se a
+                    // automação tiver um template específico para esse caso, usa ele.
+                    if (!student.isResponsavel && templateTextOrConfig.templateSemResponsavel) {
+                        templateText = templateTextOrConfig.templateSemResponsavel;
+                    }
                 }
 
                 let messageText = templateText
                     .replace(/{nome}/g, firstWordName)
+                    .replace(/{aluno}/g, alunoFirstName)
                     .replace(/{faltas}/g, student.faltasConsecutivas)
                     .replace(/{aula}/g, fLastDate)
                     .replace(/{turma}/g, student.ultimaTurma)
                     .replace(/{curriculo}/g, student.ultimoCurriculo);
-                
+
                 this.queue.push({
                     studentId: student.idMatric,
-                    contactName: student.nome,
+                    studentName: student.nome,
+                    contactName: student.nomeContato || student.nome,
+                    isResponsavel: !!student.isResponsavel,
+                    idadeAluno: student.idade !== undefined ? student.idade : null,
+                    motivoContato: student.motivoContato || '',
                     phoneNumber: student.rawTelefone.replace(/\D/g, ''), // apenas números
                     messageTemplate: messageText,
                     addedAt: new Date().toISOString()
@@ -170,6 +185,10 @@ class WhatsAppService {
         }
 
         const finalMessage = parseSpintax(task.messageTemplate);
+
+        // LOG TEMPORÁRIO DE VALIDAÇÃO — remover após confirmar em produção que o
+        // destinatário/telefone/aluno batem corretamente.
+        console.log(`[WhatsApp][DEBUG] destinatário=${task.contactName} (${task.isResponsavel ? 'responsável' : 'aluno'}) telefone=${task.phoneNumber} aluno=${task.studentName} idade=${task.idadeAluno ?? 'desconhecida'} motivo="${task.motivoContato}"`);
 
         const payload = {
             textContent: finalMessage,
