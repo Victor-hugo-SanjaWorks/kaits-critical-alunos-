@@ -954,9 +954,17 @@
             <div class="modal-field">
                 <label>Template da Mensagem *</label>
                 <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px;">
-                    Variáveis: <strong>{nome}</strong>, <strong>{faltas}</strong>, <strong>{aula}</strong>, <strong>{turma}</strong>, <strong>{curriculo}</strong>
+                    Enviado ao <strong>responsável</strong> do aluno. Variáveis: <strong>{nome}</strong> (responsável), <strong>{aluno}</strong> (aluno), <strong>{faltas}</strong>, <strong>{aula}</strong>, <strong>{turma}</strong>, <strong>{curriculo}</strong>
                 </div>
-                <textarea id="input-wa-template" class="form-control" rows="4" placeholder="Digite o template da mensagem..."></textarea>
+                <textarea id="input-wa-template" class="form-control" rows="4" placeholder="Ex: Olá {nome}! Seu(sua) filho(a) {aluno} está acumulando {faltas} faltas consecutivas..."></textarea>
+            </div>
+
+            <div class="modal-field">
+                <label>Template quando não há responsável cadastrado (opcional)</label>
+                <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px;">
+                    Nesse caso a mensagem vai direto para o telefone do próprio aluno — evite usar "seu filho {aluno}". Se deixado em branco, usa o template principal acima mesmo assim.
+                </div>
+                <textarea id="input-wa-template-sem-responsavel" class="form-control" rows="3" placeholder="Ex: Olá {aluno}, notamos que você está acumulando {faltas} faltas consecutivas..."></textarea>
             </div>
 
             <div class="modal-field" style="margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
@@ -972,19 +980,19 @@
                 </div>
                 <div class="modal-field" style="margin-bottom: 8px;">
                     <label style="font-size: 0.8rem; font-weight: 600;">Mensagem para 2 Faltas</label>
-                    <textarea id="input-wa-template-2" class="form-control" rows="2" placeholder="Ex: Olá {nome}... você tem 2 faltas..."></textarea>
+                    <textarea id="input-wa-template-2" class="form-control" rows="2" placeholder="Ex: Olá {nome}! Seu(sua) filho(a) {aluno} já tem 2 faltas..."></textarea>
                 </div>
                 <div class="modal-field" style="margin-bottom: 8px;">
                     <label style="font-size: 0.8rem; font-weight: 600;">Mensagem para 3 Faltas</label>
-                    <textarea id="input-wa-template-3" class="form-control" rows="2" placeholder="Ex: Olá {nome}... você tem 3 faltas..."></textarea>
+                    <textarea id="input-wa-template-3" class="form-control" rows="2" placeholder="Ex: Olá {nome}! Seu(sua) filho(a) {aluno} já tem 3 faltas..."></textarea>
                 </div>
                 <div class="modal-field" style="margin-bottom: 8px;">
                     <label style="font-size: 0.8rem; font-weight: 600;">Mensagem para 4 Faltas</label>
-                    <textarea id="input-wa-template-4" class="form-control" rows="2" placeholder="Ex: Olá {nome}... você tem 4 faltas..."></textarea>
+                    <textarea id="input-wa-template-4" class="form-control" rows="2" placeholder="Ex: Olá {nome}! Seu(sua) filho(a) {aluno} já tem 4 faltas..."></textarea>
                 </div>
                 <div class="modal-field" style="margin-bottom: 8px;">
                     <label style="font-size: 0.8rem; font-weight: 600;">Mensagem para 5 ou mais Faltas</label>
-                    <textarea id="input-wa-template-5" class="form-control" rows="2" placeholder="Ex: Olá {nome}... você tem 5 ou mais faltas..."></textarea>
+                    <textarea id="input-wa-template-5" class="form-control" rows="2" placeholder="Ex: Olá {nome}! Seu(sua) filho(a) {aluno} já tem 5 ou mais faltas..."></textarea>
                 </div>
             </div>
 
@@ -1716,6 +1724,7 @@
                 
                 let highlightedTemplate = (a.template || '')
                     .replace(/{nome}/g, '<strong style="color: #60a5fa;">{nome}</strong>')
+                    .replace(/{aluno}/g, '<strong style="color: #a78bfa;">{aluno}</strong>')
                     .replace(/{faltas}/g, '<strong style="color: #f87171;">{faltas}</strong>')
                     .replace(/{aula}/g, '<strong style="color: #34d399;">{aula}</strong>')
                     .replace(/{turma}/g, '<strong style="color: #fbbf24;">{turma}</strong>')
@@ -1775,6 +1784,7 @@
                                         const label = abs === "5" ? "5 ou mais" : abs;
                                         let highlightedTemp = temp
                                             .replace(/{nome}/g, '<strong style="color: #60a5fa;">{nome}</strong>')
+                                            .replace(/{aluno}/g, '<strong style="color: #a78bfa;">{aluno}</strong>')
                                             .replace(/{faltas}/g, '<strong style="color: #f87171;">{faltas}</strong>')
                                             .replace(/{aula}/g, '<strong style="color: #34d399;">{aula}</strong>')
                                             .replace(/{turma}/g, '<strong style="color: #fbbf24;">{turma}</strong>')
@@ -1817,7 +1827,7 @@
             
             document.getElementById('input-wa-id').value = '';
             document.getElementById('input-wa-name').value = '';
-            document.getElementById('input-wa-template').value = "Olá {nome}, notamos que você faltou em {faltas} aulas consecutivas (última falta: {aula}). Aconteceu alguma coisa?";
+            document.getElementById('input-wa-template').value = "Olá {nome}! Seu(sua) filho(a) {aluno} está acumulando {faltas} faltas consecutivas (última: {aula}) na turma {turma}. Aconteceu alguma coisa?";
             document.getElementById('input-wa-min-absences').value = 2;
             document.getElementById('input-wa-max-absences').value = 99;
             document.getElementById('input-wa-turma').value = '';
@@ -1834,6 +1844,7 @@
             document.getElementById('input-wa-template-3').value = '';
             document.getElementById('input-wa-template-4').value = '';
             document.getElementById('input-wa-template-5').value = '';
+            document.getElementById('input-wa-template-sem-responsavel').value = '';
 
             document.getElementById('automation-modal').style.display = 'flex';
         }
@@ -1861,6 +1872,7 @@
             document.getElementById('input-wa-id').value = a.id;
             document.getElementById('input-wa-name').value = a.name || '';
             document.getElementById('input-wa-template').value = a.template || '';
+            document.getElementById('input-wa-template-sem-responsavel').value = a.templateSemResponsavel || '';
             document.getElementById('input-wa-min-absences').value = a.minAbsences || 2;
             document.getElementById('input-wa-max-absences').value = a.maxAbsences || 99;
             document.getElementById('input-wa-turma').value = a.turma || '';
@@ -1996,11 +2008,12 @@
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ 
-                            targetStudents, 
+                            targetStudents,
                             template: {
                                 template: a.template,
+                                templateSemResponsavel: a.templateSemResponsavel,
                                 templatesByAbsence: a.templatesByAbsence
-                            } 
+                            }
                         })
                     });
                     const data = await response.json();
@@ -2171,17 +2184,19 @@
                 }
 
                 // WhatsApp template prefilled
-                const firstWordName = s.nome.split(' ')[0];
+                const alunoFirstName = s.nome.split(' ')[0];
+                const firstWordName = s.nomeContato ? s.nomeContato.split(' ')[0] : alunoFirstName;
                 const cleanLastDate = s.ultimaDataFalta.replace(/'/g, '');
                 const dParts = cleanLastDate.split('-');
                 const fLastDate = dParts.length === 3 ? `${dParts[2]}/${dParts[1]}/${dParts[0]}` : cleanLastDate;
-                
+
                 let messageText = "Template não configurado.";
                 // We don't have a single waConfig anymore, so we rely on the form value or the first automation just for UI preview inside the table
                 const activeTemplate = document.getElementById('input-wa-template').value || (automationsList.length > 0 ? automationsList[0].template : '{nome}');
                 if (activeTemplate) {
                     messageText = activeTemplate
                         .replace(/{nome}/g, firstWordName)
+                        .replace(/{aluno}/g, alunoFirstName)
                         .replace(/{faltas}/g, s.faltasConsecutivas)
                         .replace(/{aula}/g, fLastDate)
                         .replace(/{turma}/g, s.ultimaTurma);
@@ -2328,6 +2343,7 @@
             const id = document.getElementById('input-wa-id').value;
             const name = document.getElementById('input-wa-name').value.trim();
             const template = document.getElementById('input-wa-template').value;
+            const templateSemResponsavel = document.getElementById('input-wa-template-sem-responsavel').value;
             const minAbsences = document.getElementById('input-wa-min-absences').value;
             const maxAbsences = document.getElementById('input-wa-max-absences').value;
             const turma = document.getElementById('input-wa-turma').value;
@@ -2351,9 +2367,10 @@
                 templatesByAbsence["5"] = document.getElementById('input-wa-template-5').value;
             }
 
-            const payload = { 
+            const payload = {
                 name,
-                template, 
+                template,
+                templateSemResponsavel,
                 templatesByAbsence,
                 minAbsences: parseInt(minAbsences, 10),
                 maxAbsences: parseInt(maxAbsences, 10),
@@ -2426,10 +2443,12 @@
             }
 
             const customActive = document.getElementById('check-wa-custom-templates').checked;
+            const templateSemResponsavel = document.getElementById('input-wa-template-sem-responsavel').value;
             let templatePayload = template;
-            if (customActive) {
+            if (customActive || templateSemResponsavel) {
                 templatePayload = {
                     template: template,
+                    templateSemResponsavel: templateSemResponsavel,
                     templatesByAbsence: {
                         "2": document.getElementById('input-wa-template-2').value,
                         "3": document.getElementById('input-wa-template-3').value,

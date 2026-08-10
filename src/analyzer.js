@@ -42,16 +42,96 @@ function loadTelefones(cacheDir) {
     const p = path.join(cacheDir, 'telefones.json');
     if (fs.existsSync(p)) {
         try {
-            const data = JSON.parse(fs.readFileSync(p, 'utf8'));
-            const count = Object.keys(data).length;
+            const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
+            const count = Object.keys(raw).length;
             console.log(`[OK] Telefones carregados com sucesso de: telefones.json (${count} registros)`);
-            return data;
+            return raw;
         } catch (e) {
             console.error(`Erro ao ler telefones.json:`, e.message);
         }
     }
     console.log(`[Aviso] Arquivo telefones.json não encontrado.`);
     return {};
+}
+
+// Calcula idade em anos a partir de uma data "dd/mm/yyyy". Retorna null se
+// a data estiver vazia/ilegível (idade desconhecida).
+function calcIdade(dataNascStr) {
+    if (!dataNascStr) return null;
+    const partes = dataNascStr.split('/');
+    if (partes.length !== 3) return null;
+
+    const dia = parseInt(partes[0], 10);
+    const mes = parseInt(partes[1], 10);
+    const ano = parseInt(partes[2], 10);
+    if (!dia || !mes || !ano) return null;
+
+    const hoje = new Date();
+    let idade = hoje.getFullYear() - ano;
+    const aniversarioJaPassou = (hoje.getMonth() + 1 > mes) || (hoje.getMonth() + 1 === mes && hoje.getDate() >= dia);
+    if (!aniversarioJaPassou) idade--;
+
+    return idade >= 0 && idade < 130 ? idade : null;
+}
+
+// Decide para quem a mensagem deve ir, com base na regra de negócio:
+//   - Maior de idade (ou idade desconhecida, por decisão de negócio) -> aluno.
+//   - Menor de idade -> responsável (se cadastrado); sem responsável cadastrado
+//     cai para o telefone do aluno mesmo assim (não há mais ninguém pra avisar).
+function resolveContato(entry) {
+    if (!entry) {
+        return { telefone: '', nomeContato: null, relacionamento: '', isResponsavel: false, idade: null, motivo: 'sem registro em telefones.json' };
+    }
+
+    // Cache em formato antigo (string pura, ou objeto v1 sem telefoneAluno/nascimentoAluno):
+    // ainda não foi resincronizado com os dados novos. Usa o que já existia, sem
+    // aplicar a regra de idade (não temos telefoneAluno nem nascimento separados).
+    if (typeof entry === 'string') {
+        const t = entry === 'N/A' ? '' : entry;
+        return { telefone: t, nomeContato: null, relacionamento: '', isResponsavel: false, idade: null, motivo: 'cache desatualizado (não migrado)' };
+    }
+    if (entry.telefoneAluno === undefined) {
+        const t = entry.telefone === 'N/A' ? '' : (entry.telefone || '');
+        return { telefone: t, nomeContato: entry.nomeContato || null, relacionamento: entry.relacionamento || '', isResponsavel: !!entry.isResponsavel, idade: null, motivo: 'cache desatualizado (não migrado)' };
+    }
+
+    const idade = calcIdade(entry.nascimentoAluno);
+    const telefoneAluno = entry.telefoneAluno === 'N/A' ? '' : (entry.telefoneAluno || '');
+    const temResponsavel = !!entry.telefoneResponsavel;
+
+    // Idade desconhecida é tratada como maior de idade (decisão de negócio).
+    const isMaiorIdade = idade === null || idade >= 18;
+
+    if (isMaiorIdade) {
+        return {
+            telefone: telefoneAluno,
+            nomeContato: null,
+            relacionamento: '',
+            isResponsavel: false,
+            idade,
+            motivo: idade === null ? 'idade desconhecida (assumido maior)' : 'maior de idade'
+        };
+    }
+
+    if (temResponsavel) {
+        return {
+            telefone: entry.telefoneResponsavel,
+            nomeContato: entry.nomeResponsavel || '',
+            relacionamento: entry.relacionamentoResponsavel || '',
+            isResponsavel: true,
+            idade,
+            motivo: 'menor de idade - responsável'
+        };
+    }
+
+    return {
+        telefone: telefoneAluno,
+        nomeContato: null,
+        relacionamento: '',
+        isResponsavel: false,
+        idade,
+        motivo: 'menor de idade, mas sem responsável cadastrado'
+    };
 }
 
 let cachedResult = null;
@@ -188,11 +268,11 @@ function getCriticalStudents(cacheDir) {
         
         if (faltasConsecutivas >= 2 && !temJustificativa) {
             const { nome, codinome } = splitStudentName(aluno.nome);
-            
-            // Get phone native from cache
-            let rawPhone = telefonesMap[aluno.idAlun] || '';
-            if (rawPhone === 'N/A') rawPhone = ''; // Clean up placeholder
-            
+
+            // Decide destinatário (aluno ou responsável) com base na idade
+            const contato = resolveContato(telefonesMap[aluno.idAlun]);
+            const rawPhone = contato.telefone || '';
+
             criticos.push({
                 idMatric: aluno.idMatric,
                 idAlun: aluno.idAlun,
@@ -201,6 +281,11 @@ function getCriticalStudents(cacheDir) {
                 codinome: codinome,
                 telefone: rawPhone ? formatPhoneNumber(rawPhone) : '',
                 rawTelefone: rawPhone,
+                nomeContato: contato.nomeContato || null,
+                relacionamentoContato: contato.relacionamento || '',
+                isResponsavel: !!contato.isResponsavel,
+                idade: contato.idade,
+                motivoContato: contato.motivo,
                 faltasConsecutivas: faltasConsecutivas,
                 aulasPerdidas: aulasPerdidas,
                 ultimaTurma: lastTurma || 'Desconhecida',
